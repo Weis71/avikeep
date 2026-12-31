@@ -31,8 +31,8 @@ What the encryption protects against, and what it does not:
 
 - A computer with a 64-bit processor (x86-64 or ARM64). **For other people and
   devices: a Linux machine** that stays on, such as a small VPS or a home
-  server. For yourself alone: your own computer with Linux or Windows 11 will do;
-  macOS is not confirmed yet. [README.md](README.md#where-it-runs) says which systems were tested.
+  server. For yourself alone: your own computer with Linux, Windows 11 or macOS
+  will do. [README.md](README.md#where-it-runs) says which systems were tested.
 - Memory: the running server needs well under 1 GB, but building its images
   needs about 3 GB, memory and swap together: the Go compiler alone peaks at
   about 2.5 GB. With less on Linux, add swap first (the installer stops and
@@ -62,7 +62,7 @@ What the encryption protects against, and what it does not:
 
 ## Install
 
-Linux, and macOS (not confirmed there yet), in a terminal:
+Linux and macOS, in a terminal:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Weis71/avikeep/main/get.sh | bash
