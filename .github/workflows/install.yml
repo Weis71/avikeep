@@ -9,6 +9,10 @@ name: Installation
 on:
   workflow_dispatch:
     inputs:
+      only:
+        description: Only this part: mac, ubuntu or debian (with Fedora and the newest Ubuntu)
+        type: string
+        default: ''
       published:
         description: Install the published release, exactly as in the README, instead of this checkout
         type: boolean
@@ -23,6 +27,7 @@ env:
 jobs:
   linux:
     name: ${{ matrix.on }}
+    if: contains('ubuntu', inputs.only)
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     strategy:
@@ -71,6 +76,7 @@ jobs:
   # and its own Docker, so the command finds what it would find on a computer.
   other-linux:
     name: ${{ matrix.system }}
+    if: contains('debian fedora', inputs.only)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -111,6 +117,7 @@ jobs:
 
   mac:
     name: macOS, Intel
+    if: contains('macOS, Intel', inputs.only)
     runs-on: macos-15-intel
     timeout-minutes: 75
     steps:
@@ -121,11 +128,28 @@ jobs:
         with:
           node-version: 24
       - name: Docker, from Colima (Docker Desktop does not run on GitHub's machines)
+        # Not with Homebrew: for Intel it builds them, and an emulator, from source.
+        env:
+          LIMA: 2.3.2
+          COLIMA: 0.10.3
+          DOCKER_CLI: 29.10.2
+          COMPOSE: 5.8.1
+          BUILDX: 0.39.1
         run: |
-          brew install colima docker docker-compose
-          mkdir -p ~/.docker
-          echo "{\"cliPluginsExtraDirs\": [\"$(brew --prefix)/lib/docker/cli-plugins\"]}" > ~/.docker/config.json
-          colima start --cpu 4 --memory 6
+          fetch() { curl -fsSL --retry 3 "$1" -o "$2"; }
+          cd "$(mktemp -d)"
+          fetch "https://github.com/lima-vm/lima/releases/download/v$LIMA/lima-$LIMA-Darwin-x86_64.tar.gz" lima.tgz
+          fetch "https://github.com/abiosoft/colima/releases/download/v$COLIMA/colima-Darwin-x86_64" colima
+          fetch "https://download.docker.com/mac/static/stable/x86_64/docker-$DOCKER_CLI.tgz" docker.tgz
+          mkdir -p ~/.docker/cli-plugins
+          fetch "https://github.com/docker/compose/releases/download/v$COMPOSE/docker-compose-darwin-x86_64" ~/.docker/cli-plugins/docker-compose
+          fetch "https://github.com/docker/buildx/releases/download/v$BUILDX/buildx-v$BUILDX.darwin-amd64" ~/.docker/cli-plugins/docker-buildx
+          chmod +x ~/.docker/cli-plugins/*
+          sudo tar -xzf lima.tgz -C /usr/local
+          sudo install -m 755 colima /usr/local/bin/colima
+          tar -xzf docker.tgz && sudo install -m 755 docker/docker /usr/local/bin/docker
+          colima start --vm-type vz --cpu 4 --memory 6
+          docker version && docker compose version
       - name: The command
         run: ./e2e/one-command.sh install
       - name: Somebody uses it, in Chrome
@@ -151,6 +175,7 @@ jobs:
   # what is missing in words, not with a stack of errors.
   without-docker:
     name: ${{ matrix.name }}
+    if: inputs.only == ''
     runs-on: ${{ matrix.on }}
     timeout-minutes: 10
     strategy:

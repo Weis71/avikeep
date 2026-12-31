@@ -5,7 +5,21 @@ nothing. Please read the [code of conduct](CODE_OF_CONDUCT.md); it is short.
 
 ## Run it
 
-Follow "Try it on your computer" in the [README](README.md). To see changes to the web app at once:
+With Docker and `git clone`, a server for development. Its database password is the example from the template, so
+don't put real data in it:
+
+```bash
+cp .env.example .env
+docker compose build backend
+docker compose build frontend
+docker compose up -d
+```
+
+Open <http://avikeep.localhost:8090> in Chrome, Edge or Firefox. The page asks for a one-time code: it is in the line
+"Setup code" of `docker compose logs backend`, and changes at every restart until the owner exists.
+`docker compose stop` stops the server and keeps the data; `docker compose down -v` deletes it.
+
+To see changes to the web app at once:
 
 ```bash
 cd frontend
