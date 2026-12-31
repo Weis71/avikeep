@@ -1,0 +1,1011 @@
+[
+  {
+    "id": "tour-of-avikeep",
+    "title": "A quick tour of AVIkeep",
+    "keywords": [
+      "A quick tour of AVIkeep",
+      "navigation",
+      "what is avikeep"
+    ],
+    "text": "What each part of AVIkeep is for and where to find it.\nAVIkeep runs on your company’s own server. Its parts are in the bar on the left, or at the bottom of the screen on a phone.\n- Files: your own files, your team folders and what others share with you.\n- Workspace: private documents, spreadsheets and presentations, end-to-end encrypted.\n- Vault: your passwords, notes and one-time codes, and the confidential spaces you belong to.\n- Lens: what fills your storage, and what can go.\n- AI: an assistant that can work on your files and documents when you let it.\n- Backup: encrypted backups of folders on your computer.\nYour picture at the top opens a menu with Settings and Help. People who look after the server also find Administration there.",
+    "page": "/files"
+  },
+  {
+    "id": "first-steps",
+    "title": "What to do first",
+    "keywords": [
+      "What to do first",
+      "checklist",
+      "setup",
+      "onboarding",
+      "first sign-in",
+      "new account"
+    ],
+    "text": "A few minutes that make sure you never lose access.\n1. Choose your own password when you sign in for the first time. Nobody else should know it, not even the administrator who made your account.\n2. Save your recovery key on paper or in another password manager. If you forget your password, only this key can open your Vault and your private documents.\n3. Turn on two-factor authentication in Settings → Security & Auth, and keep the 10 backup codes somewhere safe.\n4. Add a passkey on the same page. Then you sign in with your fingerprint, your face or the PIN of your device.\n5. Choose your language and how dates are written in Settings → Language and Settings → Region & time.\n6. Open the Vault once and set a PIN. It is the place for what only you, or a few people, may read.",
+    "page": "/settings?section=security"
+  },
+  {
+    "id": "update-your-profile",
+    "title": "Change your name, photo or email address",
+    "keywords": [
+      "Change your name, photo or email address",
+      "avatar",
+      "rename",
+      "profile",
+      "change my name",
+      "change email address"
+    ],
+    "text": "All of it is in your profile.\n1. Open Settings → Account Profile.\n2. Correct your Full name and save it.\n3. Choose Upload photo for a picture, or Remove Profile Picture to go back to your initials.\n4. For a new email address, choose Change address. You confirm it with a code.\nThe page also shows your role, your account ID and what happened to your account recently.",
+    "page": "/settings?section=profile"
+  },
+  {
+    "id": "change-your-password",
+    "title": "Change your password",
+    "keywords": [
+      "Change your password",
+      "change password",
+      "new password",
+      "update password",
+      "strong password",
+      "password rules"
+    ],
+    "text": "Set a new one while you are signed in.\n1. Open Settings → Security & Auth and find Change Password.\n2. Enter your current password, a code from your authenticator app if two-factor is on, and the new password.\n3. Choose Update Password. Your other devices are signed out. Everything you stored and your recovery key stay as they are.\nA password needs at least 12 characters and has to be hard to guess. Four or five words that don’t belong together are better than a short one with special characters.\nNote: You forgot the current one? Use Forgot password? on the sign-in page, with your recovery key.",
+    "page": "/settings?section=security"
+  },
+  {
+    "id": "forgot-password",
+    "title": "I forgot my password",
+    "keywords": [
+      "I forgot my password",
+      "forgot",
+      "lost password",
+      "reset password",
+      "recover",
+      "recovery",
+      "locked out",
+      "password reset by administrator",
+      "can't login"
+    ],
+    "text": "Set a new one with your recovery key. Nothing is lost.\n1. On the sign-in page, choose Forgot password?.\n2. Enter your email address, your recovery key and a new password.\n3. Sign in with the new password.\nYour files, your Vault and your documents stay as they are. All your devices are signed out. The recovery key keeps working, so put it back in its safe place. Two-factor authentication stays on.\nYou have neither? A passkey marked No password needed helps too: sign in with it and make a new recovery key at once in Settings → Security & Auth.\nImportant: Without your password, your recovery key or such a passkey, ask an administrator to reset your password. Your files and team folders are still there then. But nobody can open your Vault, your private documents, your AI conversations and your folder backups any more, and you start again with empty ones.",
+    "page": "/support/troubleshoot/sign-in"
+  },
+  {
+    "id": "verify-your-email",
+    "title": "Use a new email address",
+    "keywords": [
+      "Use a new email address",
+      "verification",
+      "confirm email",
+      "change email",
+      "new email",
+      "email code"
+    ],
+    "text": "The new address counts once you have entered the code sent to it.\n1. Open Settings → Account Profile, choose Change address and enter the new address.\n2. Enter the 6-digit code that was sent there, on the same page.\nUntil then nothing changes: you sign in with the old address. A code works for 10 minutes, and Resend code sends another one. A change nobody confirms ends by itself after 24 hours.\nNote: If this server can’t send email, the code is only in its log. Ask the administrator for it. An administrator can also change your address for you.",
+    "page": "/settings?section=profile"
+  },
+  {
+    "id": "download-your-data",
+    "title": "See what is stored about you, or leave",
+    "keywords": [
+      "See what is stored about you, or leave",
+      "export",
+      "gdpr",
+      "data request",
+      "copy of data",
+      "delete account",
+      "close account",
+      "leave company",
+      "deactivate"
+    ],
+    "text": "Download what the server knows about you, and what happens when your account is closed.\nSettings → Data & Privacy → Download my data saves a file with your account, your sign-ins and sessions, your storage, and how many items your Vault has. It contains no files and no secrets: download files from Files, and your passwords with Import / Export in the Vault.\nYou can’t delete your account yourself, because it belongs to your company. Ask an administrator. They decide whether your files are deleted or stay as a team folder. Your Vault, your private documents, your AI conversations and your folder backups are always deleted with the account, so save what you still need before.",
+    "page": "/settings?section=privacy"
+  },
+  {
+    "id": "login-history",
+    "title": "See where your account was used",
+    "keywords": [
+      "See where your account was used",
+      "sign-ins",
+      "access log",
+      "devices",
+      "suspicious"
+    ],
+    "text": "Check recent sign-ins and access to spot anything you don’t recognize.\nSettings → Data & Privacy → Login & Access History lists the sign-ins and access to your account, with when each was last seen.\nIf something looks wrong: change your password, sign out the sessions you don’t recognize in Settings → Security & Auth → Active Sessions, and turn on two-factor authentication.",
+    "page": "/settings?section=privacy"
+  },
+  {
+    "id": "how-encryption-works",
+    "title": "Two kinds of storage, and who can read what",
+    "keywords": [
+      "Two kinds of storage, and who can read what",
+      "encryption",
+      "e2ee",
+      "end-to-end",
+      "zero knowledge",
+      "privacy",
+      "who can see my files",
+      "what is avikeep"
+    ],
+    "text": "Ordinary files can be managed by your company. Confidential things can’t be opened by anybody without a key.\n- Files and team folders are encrypted on the server’s disks, with keys the server has. So your company can manage them, bring them back and make copies. An administrator can open them, but only with a reason, for a limited time, and it is recorded.\n- The Vault, confidential spaces, Workspace documents, AI conversations and folder backups are locked in your browser before they are sent (end-to-end encrypted). The server keeps them but can’t read them, and neither can an administrator.\nWhat only you or a few people may read, such as salaries, contracts or personnel files, belongs in the Vault or in a confidential space.\nImportant: If you lose your password, your recovery key and every passkey marked No password needed, nobody can open your end-to-end encrypted things again. There is no back door, not even for the administrator.\nNote: One limit remains: the server also delivers this app. Whoever controls the server could change the app, so only use a server run by people you trust.",
+    "page": "/support/articles/what-administrators-can-see"
+  },
+  {
+    "id": "turn-on-two-factor",
+    "title": "Turn on two-factor authentication",
+    "keywords": [
+      "Turn on two-factor authentication",
+      "2fa",
+      "two factor",
+      "mfa",
+      "authenticator",
+      "totp",
+      "google authenticator",
+      "otp"
+    ],
+    "text": "Ask for a code from your phone as well as your password when you sign in.\n1. Open Settings → Security & Auth.\n2. Under Two-Factor Authentication, choose Set up 2FA. AVIkeep may ask for your password once more.\n3. Scan the QR code with an authenticator app, or type the secret into it.\n4. Enter the 6-digit code the app shows to finish.\n5. Save your 10 backup codes somewhere safe, away from your phone.\nTo turn it off later, confirm with your password and a code from the app, or a backup code. For a new phone, choose Use another authenticator app instead.",
+    "page": "/settings?section=security"
+  },
+  {
+    "id": "backup-codes",
+    "title": "Use and renew your backup codes",
+    "keywords": [
+      "Use and renew your backup codes",
+      "backup codes",
+      "recovery codes",
+      "lost phone",
+      "2fa codes",
+      "one time"
+    ],
+    "text": "One-time codes that let you sign in when your authenticator isn’t available.\nWhen you turn on two-factor authentication you get 10 backup codes. Each one works once, in place of a code from your app.\nSettings → Security & Auth → Backup codes shows how many you have left. Choose Regenerate backup codes to get a fresh set: you confirm with your password and a code, and the old codes stop working at once.",
+    "page": "/settings?section=security"
+  },
+  {
+    "id": "lost-two-factor-device",
+    "title": "I lost the phone with my authenticator app",
+    "keywords": [
+      "I lost the phone with my authenticator app",
+      "lost phone",
+      "new phone",
+      "stolen phone",
+      "authenticator lost",
+      "can't get code",
+      "reset two-factor"
+    ],
+    "text": "Get back in with a backup code, a passkey or your recovery key, then set up your new phone.\n1. On the sign-in page, enter a backup code instead of the code from the app. Each one works once. Or sign in with a passkey.\n2. No backup code and no passkey? Choose Lost your phone and your backup codes? on the sign-in page. Your password and your recovery key together turn two-factor off and remove your passkeys.\n3. After signing in, open Settings → Security & Auth and set up two-factor on the new phone, with Use another authenticator app if it is still on. The old phone’s codes stop working.\nImportant: The recovery key replaces one lost thing, not two. If you don’t have it, or have just used it for a forgotten password, ask an administrator to reset two-factor for you. That opens nothing that is end-to-end encrypted.",
+    "page": "/support/troubleshoot/two-factor"
+  },
+  {
+    "id": "passkeys",
+    "title": "Sign in with a passkey",
+    "keywords": [
+      "Sign in with a passkey",
+      "passkey",
+      "webauthn",
+      "fido",
+      "face id",
+      "touch id",
+      "fingerprint",
+      "windows hello",
+      "security key",
+      "yubikey",
+      "passwordless"
+    ],
+    "text": "Your fingerprint, your face or a security key instead of a password.\n1. Open Settings → Security & Auth → Passkeys and choose Add a passkey.\n2. Confirm with your password if you are asked for it, then follow what your device says.\n3. Next time, choose Sign in with a passkey on the sign-in page. You need neither your email address nor a code.\nYou can have up to 10 passkeys, for example one for each device. A passkey marked No password needed also opens your private documents, without your password.\nRemove a passkey when you give a device away. Sessions opened with it end at once.",
+    "page": "/settings?section=security"
+  },
+  {
+    "id": "recovery-key",
+    "title": "Your recovery key",
+    "keywords": [
+      "Your recovery key",
+      "recovery key",
+      "backup key",
+      "lost key",
+      "new recovery key",
+      "lose my recovery key",
+      "lost recovery key"
+    ],
+    "text": "It opens your Vault and your private documents if you forget your password.\n- It is made in your browser at your first sign-in. The server never sees it, so nobody can send it to you again.\n- Keep it on paper or in another password manager, away from your password.\n- It replaces one lost thing: a forgotten password or, together with your password, a lost phone. It keeps working afterwards.\nLost it while you still know your password? Choose Make a new recovery key in Settings → Security & Auth. The old key works until you have saved the new one.",
+    "page": "/settings?section=security"
+  },
+  {
+    "id": "active-sessions",
+    "title": "Sign out of other devices",
+    "keywords": [
+      "Sign out of other devices",
+      "sessions",
+      "devices",
+      "sign out everywhere",
+      "log out",
+      "revoke",
+      "logged in",
+      "lost laptop"
+    ],
+    "text": "See where you are signed in, and end what you don’t recognize.\nSettings → Security & Auth → Active Sessions lists the devices that are signed in to your account, and where they are if the server knows it.\nEnd one with Revoke session, or all others at once with Sign out everywhere else. If you didn’t recognize one, change your password too.",
+    "page": "/settings?section=security"
+  },
+  {
+    "id": "suspicious-sign-in",
+    "title": "Wrong passwords and a locked sign-in",
+    "keywords": [
+      "Wrong passwords and a locked sign-in",
+      "locked",
+      "too many attempts",
+      "blocked",
+      "alert email",
+      "hacked",
+      "brute force",
+      "suspicious activity",
+      "wrong password"
+    ],
+    "text": "What happens after failed tries, and what to do when they weren’t yours.\n- After 5 wrong tries in a row you get an email, if this server can send any.\n- After 10, signing in is closed for 15 minutes.\n- Where you signed in lately, other people’s wrong tries can’t lock you out.\nThese tries weren’t yours? Then somebody knows your email address and is guessing. Change your password, sign out the other devices and turn on two-factor authentication.",
+    "page": "/settings?section=security"
+  },
+  {
+    "id": "stay-safe-from-phishing",
+    "title": "Recognize scams and fake messages",
+    "keywords": [
+      "Recognize scams and fake messages",
+      "phishing",
+      "scam",
+      "fraud",
+      "fake email",
+      "impersonation",
+      "social engineering"
+    ],
+    "text": "What nobody who helps you ever needs to know.\nNobody needs your password, recovery key, backup codes, two-factor codes or vault PIN to help you: not the administrator of this server, and not someone who says they work on AVIkeep. Never share them.\n- Only sign in on the AVIkeep address you normally use. Check it before you type your password.\n- Treat messages that pressure you to act fast as suspicious.\n- Not sure a message is genuine? Ask the administrator of this server in person or by phone, not by replying to it.",
+    "page": "/settings?section=security"
+  },
+  {
+    "id": "what-administrators-can-see",
+    "title": "What administrators can and can’t see",
+    "keywords": [
+      "What administrators can and can’t see",
+      "privacy",
+      "administrator",
+      "admin access",
+      "can the admin see my files",
+      "data access",
+      "server owner",
+      "file names",
+      "spy"
+    ],
+    "text": "What the people who look after this server can read, and what stays closed to them.\nClosed to them:\n- Your Vault, and the names of what is in it.\n- Confidential spaces they are not a member of: names, files and notes.\n- Your private Workspace documents, your AI conversations and the backups of your folders.\n- Your password, your PIN and your recovery key. They never leave your browser.\nOpen to them:\n- Files and team folders, once they have opened them with a reason. If they are your own files, you are told at once who it was and why. Your company can also switch this off for personal files.\n- The audit log: who signed in from where, and who uploaded, opened, shared or deleted what.\n- Your name, address, role and groups, how much storage you use, and how many confidential spaces there are.\n- Documents that you open in the Office editor: the server itself can read those.\nImportant: An administrator can reset your password and then sign in as you. You notice it: you get a message, your own password stops working, and it is in the audit log. Your end-to-end encrypted things stay closed even then."
+  },
+  {
+    "id": "upload-files",
+    "title": "Upload files and folders",
+    "keywords": [
+      "Upload files and folders",
+      "upload",
+      "add files",
+      "drag and drop",
+      "folder",
+      "large file",
+      "pause",
+      "resume"
+    ],
+    "text": "Drop them on the page, or use the Upload button.\n1. Open Files and go to the folder where they belong.\n2. Drop files or folders on the page, or choose Upload and then Upload files or Upload a folder.\n3. If a name is already taken, choose Keep both, Replace or Skip. With Replace, the old file is kept as an earlier version.\nIf the connection breaks, the upload goes on where it stopped. A file can have up to 10 GB, unless your company has set another limit.\nNote: Salaries, contracts and other confidential things belong in a confidential space in the Vault, not here.",
+    "page": "/files"
+  },
+  {
+    "id": "organize-files",
+    "title": "Keep your files in order",
+    "keywords": [
+      "Keep your files in order",
+      "move",
+      "rename",
+      "folder",
+      "star",
+      "favorite",
+      "organize",
+      "select several"
+    ],
+    "text": "Folders, moving, copying, renaming and favorites.\n- New folder makes a folder where you are.\n- The menu of a file or folder has Move to, Copy to and Rename. To do this for several at once, select them first.\n- Star puts something into Favorites, so you find it quickly.\nImportant: Moving something into another place, for example from your own files into a team folder, ends its sharing and its public links. From then on, the people of the new place have access.",
+    "page": "/files"
+  },
+  {
+    "id": "find-files",
+    "title": "Find a file",
+    "keywords": [
+      "Find a file",
+      "search",
+      "find",
+      "filter",
+      "lost file"
+    ],
+    "text": "Search by name, or look through one kind of file.\nType part of the name into the search field at the top. It looks in your own files, your team folders and what is shared with you.\nOn the left you can also list all documents, images, videos or audio files. Favorites holds what you starred.\nNote: The search looks at names only, not at what is written inside a file.",
+    "page": "/files"
+  },
+  {
+    "id": "preview-and-download",
+    "title": "Look at a file or download it",
+    "keywords": [
+      "Look at a file or download it",
+      "preview",
+      "download",
+      "zip",
+      "play video",
+      "pdf"
+    ],
+    "text": "Open it here, or save it on your computer.\nClick a file to look at it. Pictures, videos, sound, PDF and text files open here; others you can download.\nDownload in the menu of a file or folder saves it on your computer. A folder, or several selected files, comes as one ZIP file.\nDetails shows size, place, who changed it last, its earlier versions and what happened to it.",
+    "page": "/files"
+  },
+  {
+    "id": "delete-and-restore",
+    "title": "Delete files and get them back",
+    "keywords": [
+      "Delete files and get them back",
+      "delete",
+      "trash",
+      "restore",
+      "recover",
+      "undelete",
+      "empty trash",
+      "deleted by mistake"
+    ],
+    "text": "Deleted files wait in the Trash before they are gone for good.\nMove to Trash puts a file or folder into the Trash. Nobody can open it there, and its public links stop working.\nTo get it back, open the Trash and choose Restore. It returns to its place, with its sharing and its links.\nThings stay in the Trash for 30 days unless your company chose another time, and use storage until then. Delete for good frees the space now.\nImportant: What is deleted for good can’t be brought back here. Only a backup of the whole server might still have it.\nNote: A team folder has a Trash of its own. Choose it at the top, under Trash of.",
+    "page": "/files/trash"
+  },
+  {
+    "id": "import-from-another-cloud",
+    "title": "Bring your files from another cloud",
+    "keywords": [
+      "Bring your files from another cloud",
+      "google drive",
+      "dropbox",
+      "onedrive",
+      "mega",
+      "nextcloud",
+      "migrate",
+      "import",
+      "zip",
+      "move from another cloud"
+    ],
+    "text": "Import a whole folder or a ZIP file, with everything in it.\n1. Download your files from Google Drive, Dropbox or another service, or use the folder that service keeps on your computer.\n2. Go to the folder where they belong and choose Import.\n3. Choose A folder or A ZIP file, look at what was found, and choose Start import.\nFolders inside stay as they are. At the end a report lists every file that couldn’t be imported, and why. Nothing is deleted at the old place.",
+    "page": "/files"
+  },
+  {
+    "id": "file-versions",
+    "title": "Go back to an earlier version of a file",
+    "keywords": [
+      "Go back to an earlier version of a file",
+      "previous version",
+      "old version",
+      "overwritten",
+      "undo",
+      "replaced"
+    ],
+    "text": "When a file is replaced, the one before is kept.\n1. Open the menu of the file and choose Details, then Versions.\n2. Download an earlier version, or bring it back. The one you have now then becomes an earlier version itself.\nUsually the last 10 versions are kept; your company can set another number. They count towards storage, and you can delete single ones for good.",
+    "page": "/files"
+  },
+  {
+    "id": "team-folders",
+    "title": "Team folders",
+    "keywords": [
+      "Team folders",
+      "shared folder",
+      "group folder",
+      "company folder",
+      "permissions"
+    ],
+    "text": "Folders that belong to the company, not to one person.\nYou find yours on the left, under Team folders. What is in them stays when somebody leaves, and has its own storage limit.\n- Can view: open and download.\n- Can edit: also upload, change and move to the Trash.\n- Can manage: also give access, make public links and delete for good.\nA new team folder is made by an administrator, who also names its managers. The managers then decide who gets in, with Share.\nNote: Administrators can open team folders with a reason. For salaries and other confidential things, use a confidential space in the Vault.",
+    "page": "/files"
+  },
+  {
+    "id": "share-a-secure-link",
+    "title": "Send a public link to somebody outside",
+    "keywords": [
+      "Send a public link to somebody outside",
+      "public link",
+      "share link",
+      "send file",
+      "password",
+      "expiry",
+      "download limit"
+    ],
+    "text": "Whoever has the link can open the file or folder, without an account.\n1. Open the menu of the file or folder and choose Share, then Public links.\n2. Choose New link. You can set a password, an end date and a number of downloads, or allow viewing only.\n3. Choose Make link, copy the address and send it.\nImportant: A link works for everybody it is passed on to. Set a password and an end date, and send the password another way than the link.\nNote: Your company can require a password or an end date, ask for an administrator’s approval first, or turn public links off. For colleagues, share with them directly instead.",
+    "page": "/files"
+  },
+  {
+    "id": "manage-shared-links",
+    "title": "See, change or remove your public links",
+    "keywords": [
+      "See, change or remove your public links",
+      "revoke link",
+      "delete link",
+      "stop sharing",
+      "downloads",
+      "link password",
+      "change expiry"
+    ],
+    "text": "All links you made are in one list.\nOpen Shared → Public links in Files. There you can copy the address of a link again at any time.\n- Change the link’s settings: another password, end date or number of downloads.\n- Who used the link: when it was opened, and what was downloaded.\n- Remove link: it stops working at once and can’t be brought back.\nNote: Administrators see which links exist and can remove them.",
+    "page": "/files/shared/links"
+  },
+  {
+    "id": "share-link-not-working",
+    "title": "A public link doesn’t open",
+    "keywords": [
+      "A public link doesn’t open",
+      "link broken",
+      "expired",
+      "not found",
+      "invalid link",
+      "link password",
+      "can't open link"
+    ],
+    "text": "What the page says, and what to do about it.\n- This link has expired: its end date has passed.\n- This link is used up: all allowed downloads were used.\n- This link isn’t open yet: an administrator still has to approve it.\n- This link doesn’t work: part of the address is missing, the link was removed, or the file is in the Trash.\nYou received the link? Ask whoever sent it for a new one. You made it? Find it under Shared → Public links and change its end date or number of downloads, or make a new one.",
+    "page": "/support/troubleshoot/share-link"
+  },
+  {
+    "id": "share-with-colleagues",
+    "title": "Share with colleagues",
+    "keywords": [
+      "Share with colleagues",
+      "share",
+      "colleague",
+      "access",
+      "permission",
+      "group",
+      "give access",
+      "collaborate",
+      "stop sharing"
+    ],
+    "text": "Give a person, a group or everybody at your company access to a file or folder.\n1. Open the menu of the file or folder and choose Share, then People.\n2. Find people or groups under Add people or groups.\n3. Choose what they may do: Can view, Can edit or Can manage.\nThey get a message and find it under Shared. What you share yourself is listed there under By me. In the same window you can change the access or take it away at any time.\nWhoever has access to a folder also has it to everything inside, including what is added later.",
+    "page": "/files"
+  },
+  {
+    "id": "storage-quota",
+    "title": "What counts towards your storage",
+    "keywords": [
+      "What counts towards your storage",
+      "storage",
+      "quota",
+      "limit",
+      "space used",
+      "how much",
+      "more storage"
+    ],
+    "text": "The bar on the left shows how much of your storage is used.\n- Your files, also those in the Trash, and their earlier versions.\n- The backups of folders on your computer.\n- Your Workspace documents and your AI conversations.\nNot counted: your Vault, what others share with you, and team folders. Team folders and confidential spaces have limits of their own.\nIf it is full, uploads stop until there is room again. An administrator can give you more.",
+    "page": "/lens"
+  },
+  {
+    "id": "space-lens",
+    "title": "See what uses your storage",
+    "keywords": [
+      "See what uses your storage",
+      "space lens",
+      "insights",
+      "treemap",
+      "storage map",
+      "forecast",
+      "csv",
+      "largest files"
+    ],
+    "text": "Space Lens shows where the space goes.\n- Overview: kinds of files, how fast it grows and when it will be full.\n- Map: folders and files as tiles. The bigger the tile, the more space it uses.\n- Clean up: the Trash, duplicates, large files and files nobody has changed for long.\nExport CSV saves the numbers as a table.",
+    "page": "/lens"
+  },
+  {
+    "id": "free-up-space",
+    "title": "Free up space",
+    "keywords": [
+      "Free up space",
+      "clean up",
+      "delete large files",
+      "duplicates",
+      "storage full",
+      "empty trash",
+      "make room"
+    ],
+    "text": "Find what can go, and get the space back.\n1. Open Lens and go to Clean up.\n2. Look through Duplicates, Large files and Old files. For duplicates, Select suggested marks the extra copies.\n3. Choose Move to Trash. The space is free once the files have left the Trash: choose Empty Trash if you need it now.\nNote: Space Lens never selects starred or shared files for you, and removes nothing by itself. Files count as duplicates when name and size are the same, so look before you delete.",
+    "page": "/lens"
+  },
+  {
+    "id": "vault-getting-started",
+    "title": "Get started with the Vault",
+    "keywords": [
+      "Get started with the Vault",
+      "password manager",
+      "vault",
+      "save password",
+      "secure note",
+      "api key",
+      "folders",
+      "favorites",
+      "authenticator"
+    ],
+    "text": "A locked place for passwords, notes and codes that only you can read.\n1. Open Vault and choose a PIN of 6 to 12 digits.\n2. Choose Add item: a Login, a Secure note, an API key, an OTP code, a Secure File with free text, or a Recovery Key.\n3. Choose Lock when you are done. The Vault also locks itself after a while without use.\nSort things with folders, and mark what you need often as a favorite. The tab Authenticator shows your one-time codes, the tab Confidential spaces the spaces you share with a few people.\nNote: Everything is encrypted in your browser, the names of the items too. If you lose your password and your recovery key, nobody can open the Vault again.",
+    "page": "/vault"
+  },
+  {
+    "id": "vault-pin",
+    "title": "Your Vault PIN, and when the Vault locks",
+    "keywords": [
+      "Your Vault PIN, and when the Vault locks",
+      "pin",
+      "forgot pin",
+      "change pin",
+      "vault locked",
+      "auto lock",
+      "wrong pin",
+      "reset pin"
+    ],
+    "text": "What happens after wrong PINs, and how to set a new one.\nThe server counts wrong PINs. After 5 in a row you have to wait, a little longer each time. After 10 the PIN stops working until you set a new one. Nothing is deleted.\nTo set a new PIN, choose Forgot PIN? and confirm with your account password, and a code from your authenticator app if two-factor is on.\nVault security in the Vault has more:\n- Lock after inactivity: after how many minutes the Vault locks by itself.\n- Ask for an authenticator code: opening the Vault then needs a code from your app as well as the PIN.\n- Lock on all devices: closes the Vault everywhere, for example after you lost a laptop.\nNote: A longer PIN is much harder to guess. Dates and rows of digits such as 123456 are refused.",
+    "page": "/vault"
+  },
+  {
+    "id": "vault-health",
+    "title": "Vault Health and the Security Assistant",
+    "keywords": [
+      "Vault Health and the Security Assistant",
+      "weak password",
+      "reused password",
+      "old password",
+      "generator",
+      "strong password",
+      "audit"
+    ],
+    "text": "Find weak, reused and old passwords, and fix them.\nVault Health gives your logins a score out of 100 and flags passwords that are Weak, Reused or Old. Select a flag to see the items behind it.\nThe Security Assistant turns this into a short list of what to fix first. It runs entirely on your device: nothing from your vault is sent anywhere to compute it.\nUse the Generator to create strong, unique passwords when you update them.",
+    "page": "/vault"
+  },
+  {
+    "id": "vault-import-export",
+    "title": "Bring passwords in, or take them out",
+    "keywords": [
+      "Bring passwords in, or take them out",
+      "import passwords",
+      "export passwords",
+      "bitwarden",
+      "1password",
+      "chrome",
+      "csv",
+      "backup vault"
+    ],
+    "text": "Import from another password manager, or save your own copy.\nChoose Import / Export in the Vault. You can import a CSV file from Chrome, Bitwarden or 1Password, or a file exported from AVIkeep. It is read on your device.\nImportant: Exported files are plain text: whoever opens one can read every password. Delete it as soon as you no longer need it.",
+    "page": "/vault"
+  },
+  {
+    "id": "vault-copy-safely",
+    "title": "Copy passwords and one-time codes safely",
+    "keywords": [
+      "Copy passwords and one-time codes safely",
+      "clipboard",
+      "otp",
+      "totp code",
+      "one time code",
+      "qr"
+    ],
+    "text": "Copied secrets are cleared from your clipboard automatically.\nWhen you copy a password or a code from the vault, AVIkeep clears your clipboard 25 seconds later, so it doesn’t linger where other apps can read it.\nFor an OTP code item, add the secret by pasting it or with Import QR code image, and the vault shows the current code, ready to copy.",
+    "page": "/vault"
+  },
+  {
+    "id": "confidential-spaces",
+    "title": "Confidential spaces for salaries, contracts and personnel files",
+    "keywords": [
+      "Confidential spaces for salaries, contracts and personnel files",
+      "payroll",
+      "hr",
+      "confidential",
+      "secret files",
+      "private folder"
+    ],
+    "text": "Folders that only the people you name can open. Administrators can’t.\n1. Open Vault, unlock it and choose Confidential spaces.\n2. Choose New confidential space and give it a name. Only members can read the name.\n3. Upload files there and add the people who may see them.\nFiles, names and folders are encrypted in the browser. The server and its administrators only see that a space exists, how big it is and who its members are. The space has its own Trash, versions and a history of who opened what.\nImportant: If every member loses access, nobody can recover what is in the space. Name at least two managers.\nNote: Something confidential already lies in your files? Download it, upload it into the space, and delete the original for good. Copies in the server’s backups disappear only when those backups expire.",
+    "page": "/vault"
+  },
+  {
+    "id": "confidential-space-members",
+    "title": "Give people access to a confidential space",
+    "keywords": [
+      "Give people access to a confidential space",
+      "security number",
+      "safety number",
+      "manager",
+      "access"
+    ],
+    "text": "Add members, make sure it is really them, and take access away again.\n1. Open the space, choose Members, then Add person.\n2. Choose the person. They need to have opened their own Vault once.\n3. Compare the security number with them, in person or by phone. If both of you see the same one, nobody is in between.\n4. Choose what they may do: Can view, Can edit or Can manage.\nNew members can open everything in the space, earlier versions included. If you remove somebody, they lose access at once and the space gets a new key. What they opened or downloaded before may still be with them.\nImportant: The number of somebody you know has changed? They may have started over after a lost password, or somebody is trying to read along. Ask them before you accept it.",
+    "page": "/vault"
+  },
+  {
+    "id": "vault-warnings",
+    "title": "A warning in the Vault or a confidential space",
+    "keywords": [
+      "A warning in the Vault or a confidential space",
+      "tampering",
+      "changed outside",
+      "older version",
+      "signature",
+      "integrity",
+      "restored from backup"
+    ],
+    "text": "AVIkeep checks that nobody changed anything behind your back. This is what the messages mean.\n- Your Vault was changed outside AVIkeep, or What is in this space does not fit its signature: something was changed, removed or put back that no device of yours, or of a member, has signed.\n- Your Vault was turned back to an older version, or This space is older than when you last saw it: the server holds an older state than you have seen before.\nHas your server just been restored from a backup? Ask the administrator. Then this is the usual reason, and you can accept the state after you have looked through it. What was added since that backup is missing.\nImportant: Nobody restored anything? Don’t accept it. Don’t rely on the items named in the message, and tell your administrator.",
+    "page": "/vault"
+  },
+  {
+    "id": "workspace-create",
+    "title": "Write documents, spreadsheets and presentations",
+    "keywords": [
+      "Write documents, spreadsheets and presentations"
+    ],
+    "text": "Private by default: only you can read them until you share.\n1. Open Workspace and choose Blank document, Blank spreadsheet or Blank presentation, or a template.\n2. Give it a name and start writing. It saves by itself.\nEarlier versions are kept, and you can go back to one. In presentations, Present shows the slides full screen, and you can download them as a PowerPoint file.\nImportant: The Workspace has no Trash: a deleted document is gone for good, with all its versions.",
+    "page": "/workspace"
+  },
+  {
+    "id": "workspace-share",
+    "title": "Share a private document",
+    "keywords": [
+      "Share a private document",
+      "share document",
+      "collaborate",
+      "viewer",
+      "security number",
+      "co-edit"
+    ],
+    "text": "The person gets a key of their own, made in your browser.\n1. Open the document’s menu and choose Share.\n2. Enter the name or address of a colleague, and choose Can view or Can edit.\n3. The first time, compare the security number with them, by phone or in person. If both of you see the same one, nobody is in between.\nThey find the document under Shared. It stays end-to-end encrypted: the server can’t read it now either.",
+    "page": "/workspace"
+  },
+  {
+    "id": "workspace-remove-access",
+    "title": "Remove someone’s access to a document",
+    "keywords": [
+      "Remove someone’s access to a document",
+      "remove access",
+      "unshare",
+      "revoke",
+      "key rotation",
+      "stop sharing document"
+    ],
+    "text": "Choose between removing access and also changing the key.\nIn Share, remove the person and choose one of two options:\n- Remove and change the key: they cannot read this document or any future change to it. Everyone still on the list gets the new key automatically.\n- Just remove access: faster, but they keep the key to what is in the document now.\nNote: If the person may have kept a copy you are worried about, use Remove and change the key.",
+    "page": "/workspace"
+  },
+  {
+    "id": "workspace-invitations",
+    "title": "Share with somebody who isn’t ready yet",
+    "keywords": [
+      "Share with somebody who isn’t ready yet",
+      "invite",
+      "invitation",
+      "new colleague",
+      "no account",
+      "expired invitation"
+    ],
+    "text": "An invitation link works for one person, once, for 7 days.\nSomebody who has never opened the Workspace, or has no account yet, has no key you could share with. Then the window for sharing offers Create an invitation link.\n- Copy the link at once: it is shown only this time. The key to the document is in it, so send it only to the person it is meant for.\n- It works only with an account for exactly that email address. Accounts are made by the administrator.\n- Cancel invitation in the same window makes it useless.",
+    "page": "/workspace"
+  },
+  {
+    "id": "workspace-import-office",
+    "title": "Open Word, Excel and PowerPoint files",
+    "keywords": [
+      "Open Word, Excel and PowerPoint files",
+      "import",
+      "docx",
+      "xlsx",
+      "pptx",
+      "office",
+      "onlyoffice"
+    ],
+    "text": "Choose the private editor or an exact copy in the Office editor.\nIn Workspace, choose Import and pick a Word, Excel, PowerPoint, text, Markdown or CSV file. For Office files you choose how it is edited:\n- Private editor (recommended): end-to-end encrypted. The file is read in your browser and only encrypted data reaches the server. Layout, pictures, shapes, tables and notes are kept; animations, charts, video and macros are not.\n- Office editor, exact copy: your original file opens exactly as in Office, but the server can read this document. You can return it to end-to-end encryption later.\nOlder formats (.doc, .xls, .ppt) can’t be imported: save them as .docx, .xlsx or .pptx first.",
+    "page": "/workspace"
+  },
+  {
+    "id": "workspace-conflicts",
+    "title": "“Someone else saved first”",
+    "keywords": [
+      "“Someone else saved first”",
+      "someone else saved",
+      "overwrite",
+      "lost changes"
+    ],
+    "text": "What to do when two people change a document at the same time.\nYour changes are still there: nothing was lost. Choose Keep my changes to make your version the current one, or Load their version. The other version is kept in the document’s history either way.",
+    "page": "/workspace"
+  },
+  {
+    "id": "backup-create-plan",
+    "title": "Back up a folder from your computer",
+    "keywords": [
+      "Back up a folder from your computer",
+      "backup",
+      "back up",
+      "folder backup",
+      "automatic backup",
+      "sync"
+    ],
+    "text": "Encrypted, versioned backups that run on a schedule.\n1. Open Backup in the rail and choose Create a backup plan.\n2. Choose the folder to back up.\n3. Choose when it runs: manually, hourly, daily or weekly.\nEvery version is encrypted on your device before it is uploaded. After each run, a sample of files is test-restored and checked, so you know the backup works before you need it.\nNote: Scheduled backups need Chrome, Edge or Opera on a computer, with AVIkeep open in a tab. In other browsers a backup runs only when you start it and choose the folder.",
+    "page": "/backup"
+  },
+  {
+    "id": "backup-restore",
+    "title": "Restore files from a backup",
+    "keywords": [
+      "Restore files from a backup",
+      "restore",
+      "recover files",
+      "previous version",
+      "old version",
+      "zip",
+      "another computer"
+    ],
+    "text": "Get back one file, a whole folder, or an older version.\nOpen the plan, pick a version and restore it Into a folder on this device, As a ZIP file, or one file at a time. A new folder is always created, so a restore never overwrites the files you have now.\nFrom another computer you can browse and restore a plan’s versions. To move the plan there, choose Back up a folder from this device instead: it then stops running on the first computer.",
+    "page": "/backup"
+  },
+  {
+    "id": "backup-protection",
+    "title": "Ransomware guard, locks and versions",
+    "keywords": [
+      "Ransomware guard, locks and versions",
+      "ransomware",
+      "guard",
+      "lock",
+      "retention",
+      "versions to keep",
+      "immutable"
+    ],
+    "text": "How Backup keeps a good copy even when something goes wrong.\n- Ransomware guard: if files suddenly look encrypted or vanish, the run stops before anything is saved and your last good backup is pinned. If the changes were yours, choose These changes are mine: save them.\n- Backup lock: each new version can be locked for a period. Nobody can delete it during that time, not even with your password. Locked versions keep using storage until the lock ends.\n- Versions to keep: older versions are thinned out over time; the newest and locked versions are always kept.",
+    "page": "/backup"
+  },
+  {
+    "id": "ai-getting-started",
+    "title": "Work with the assistant",
+    "keywords": [
+      "Work with the assistant",
+      "ai",
+      "assistant",
+      "agent",
+      "xwork",
+      "chat",
+      "claude",
+      "gpt",
+      "gemini",
+      "ollama",
+      "no model available"
+    ],
+    "text": "Ask questions, or let it work on your files and documents.\n1. Open AI, choose a model and write what you need.\n2. For questions, use Chat. With Agent it can also find, sort, write and change things in your files and documents.\n3. It asks before it sees your files or documents, and shows each change before you approve it. Many changes can be undone afterwards.\nXWork is a second agent for larger work with documents. It makes small changes at once, each with Undo, and asks before anything bigger.\nImportant: An assistant can be wrong. Check what matters.\nNote: The list of models is empty? Then none is set up on this server, or your company doesn’t allow AI of other companies. Ask your administrator.",
+    "page": "/assistant"
+  },
+  {
+    "id": "ai-privacy",
+    "title": "What the assistant sees, and where it goes",
+    "keywords": [
+      "What the assistant sees, and where it goes",
+      "ai privacy",
+      "third party",
+      "anthropic",
+      "openai",
+      "google",
+      "local model",
+      "who sees my chats"
+    ],
+    "text": "You decide what a model gets to read.\n- A model on this server keeps everything on this server. The model’s name says so.\n- A model of another company, such as Claude, GPT or Gemini, gets your messages and what you share in the conversation. That works only if your company allows it; on a new server it is off.\n- Before your files or documents are read, you are asked, in every conversation.\n- It never sees your Vault or a confidential space.\nSaved conversations are end-to-end encrypted. Deleting one removes it for good.",
+    "page": "/assistant"
+  },
+  {
+    "id": "admin-people",
+    "title": "Add people, and what happens when they leave",
+    "keywords": [
+      "Add people, and what happens when they leave",
+      "add user",
+      "new account",
+      "invite employee",
+      "auditor",
+      "owner",
+      "suspend",
+      "delete account",
+      "offboarding",
+      "leaver"
+    ],
+    "text": "Accounts are made here. Nobody can sign up by themselves.\n1. Open Administration → People and choose Add person.\n2. Enter name, email address and role, and how much they may store.\n3. Give them the first password in person or by phone. It is shown once and works for 7 days. At their first sign-in they choose their own.\nThe roles:\n- Member: their own things and what is shared with them.\n- Auditor: also sees people, rules, alerts and the audit log, but changes nothing.\n- Administrator: also manages members, groups, team folders, links and rules.\n- Owner: everything, including backups, the server’s settings and other administrators. Have two.\nSomebody leaves? Suspend account signs them out and keeps everything. Delete account asks whether their files stay as a team folder. Their Vault, private documents and folder backups are deleted either way, so let them move out what the company needs first.",
+    "page": "/administration/people"
+  },
+  {
+    "id": "admin-help-people",
+    "title": "Help somebody who can’t get in",
+    "keywords": [
+      "Help somebody who can’t get in",
+      "reset password",
+      "reset 2fa",
+      "locked out employee",
+      "lost phone",
+      "stolen laptop",
+      "help user"
+    ],
+    "text": "What you can do on a person’s page, and what it costs them.\nForgotten password. With their recovery key they do it themselves, with Forgot password? on the sign-in page, and lose nothing. Without it, choose Reset password: they get a new first password from you. Their files are all still there. Their Vault, private documents, AI conversations and folder backups open only with the old password or the recovery key; if they find neither, those are deleted.\nLost phone. First a backup code or a passkey. If they have neither, choose Reset two-factor authentication.\nStolen laptop, or a strange sign-in. Choose Sign out everywhere and let them set a new password.\nImportant: Make sure it is really that person who is asking, best in person or by phone. Whoever talks you into a reset gets the account. The person is told about every reset, and it is in the audit log.",
+    "page": "/administration/people"
+  },
+  {
+    "id": "admin-open-files",
+    "title": "Open somebody’s files as an administrator",
+    "keywords": [
+      "Open somebody’s files as an administrator",
+      "access user files",
+      "open files",
+      "sick colleague"
+    ],
+    "text": "For emergencies: with a reason, for a limited time, and recorded.\n1. Open the person under People, or the team folder under Team folders, and choose Open files.\n2. Give a reason and say for how long, from 5 minutes to 8 hours.\nYou can look and download, but not change or delete. Everything you open is in the audit log. The visit ends by itself, when you end it, and when you sign out.\nIf they are somebody’s own files, that person is told at once, with your name and your reason. For a team folder it is only recorded.\nNote: An owner can switch this off for personal files, under Rules. The Vault, confidential spaces, private documents and folder backups can never be opened this way.",
+    "page": "/administration/audit-log/opened-files"
+  },
+  {
+    "id": "admin-rules",
+    "title": "Rules for everybody",
+    "keywords": [
+      "Rules for everybody",
+      "network",
+      "ip allowlist",
+      "require 2fa",
+      "approval",
+      "public links off",
+      "quota",
+      "retention"
+    ],
+    "text": "What everybody on this server has to follow, all in one place.\nAdministration → Rules decides, among other things:\n- whether everybody needs two-factor authentication, and after how long without use people are signed out;\n- from which networks people may come in;\n- who may make public links, for how long, and whether they need a password;\n- whether AI of other companies may be used, and whether administrators may open personal files;\n- how much each person may store, and how long the Trash, old versions and the audit log are kept.\nLinks that wait for approval are under Administration → Public links.\nImportant: Think twice about allowed networks: at home or on the road nobody gets in then, not even you.",
+    "page": "/administration/rules"
+  },
+  {
+    "id": "admin-backups-and-log",
+    "title": "Backups and the audit log",
+    "keywords": [
+      "Backups and the audit log",
+      "backup",
+      "restore",
+      "backup key",
+      "disaster recovery",
+      "audit",
+      "export",
+      "compliance",
+      "who deleted"
+    ],
+    "text": "Two things to look at before you need them.\nBackups. The server backs itself up every night. Owners find the backups under Administration → Backups.\n- Write down the backup key with Show the key, and keep it somewhere other than on this server. Without it, no backup can be opened.\n- Keep the backups on another disk, or at another place. The page warns you if they are on the same disk as the files.\n- Restoring is done with a command on the server. The page shows it. Try it once on another computer before you need it.\nAudit log. It records who signed in, opened, shared, changed and deleted what. Each entry is signed and tied to the one before, so changes stand out: Check now checks all of it. Export saves it, with signatures if you like.\nNote: A backup contains the Vaults and confidential spaces too, but only encrypted. The backup key doesn’t open them.",
+    "page": "/administration/backups"
+  },
+  {
+    "id": "language-and-region",
+    "title": "Change the language, time zone and date format",
+    "keywords": [
+      "Change the language, time zone and date format",
+      "change language",
+      "change time zone",
+      "timezone",
+      "time zone",
+      "date format",
+      "24 hour"
+    ],
+    "text": "Use AVIkeep in your language, with dates and times written your way.\nSettings → Language switches AVIkeep between English, Français, Español, Deutsch, Italiano, Português, Türkçe and Русский.\nSettings → Region & time sets your Time zone (automatic, or one you choose), your Region, the Date format, the Time format and the First day of the week. A preview shows the result before you save.",
+    "page": "/settings?section=language"
+  },
+  {
+    "id": "appearance",
+    "title": "Change how AVIkeep looks",
+    "keywords": [
+      "Change how AVIkeep looks",
+      "theme",
+      "dark mode",
+      "light mode",
+      "font size",
+      "animations",
+      "accessibility"
+    ],
+    "text": "Light or dark mode, accent colour, text size and animations.\nOpen Settings → Appearance to choose:\n- Display Mode: Light, Dark, Midnight (pure black) or System, which follows your device.\n- Accent Color for buttons, links and selections, or a ready-made preset.\n- Font Size: Small, Default or Large.\n- Border Radius: from Sharp to Pill.\n- Remove animations, if motion is distracting or your device is slow.",
+    "page": "/settings?section=appearance"
+  },
+  {
+    "id": "notification-settings",
+    "title": "Choose which messages you get",
+    "keywords": [
+      "Choose which messages you get",
+      "notifications",
+      "alerts",
+      "unsubscribe",
+      "mute",
+      "bell"
+    ],
+    "text": "Three switches, and a few messages that always come.\nSettings → Notifications has a switch for sign-ins from a new device, for things others share with you, and for storage that is almost full.\nMessages about your password, two-factor authentication, passkeys, recovery key and Vault always come. So do those about an administrator who opened your files. They are how you notice something you didn’t do.\nNote: Emails arrive only if this server can send them. In the app you find messages under the bell.",
+    "page": "/settings?section=notifications"
+  },
+  {
+    "id": "ask-your-administrator",
+    "title": "Ask your administrator for help",
+    "keywords": [
+      "Ask your administrator for help",
+      "support",
+      "help desk",
+      "report a problem",
+      "bug",
+      "administrator",
+      "who runs this server",
+      "talk to someone",
+      "technical details"
+    ],
+    "text": "Who can help with this server, and what to send them.\nAVIkeep runs on a private server, and there is no support desk behind it. Whoever runs the server, usually the one who gave you your account, is the one who can help.\n1. At the end of a help article or guide, choose Copy technical details.\n2. Paste them into a message to your administrator, and say what you were doing and what happened instead.\n3. Add a screenshot of the error, if there is one.\nThe details name the app version, your browser and your device. They never contain a password, a key or a file. Choose See what is copied to read them first.\nNote: Don’t send passwords, recovery keys, backup codes or vault items. Nobody needs them to help you.",
+    "page": "/support/status"
+  },
+  {
+    "id": "service-status",
+    "title": "Check whether AVIkeep is working normally",
+    "keywords": [
+      "Check whether AVIkeep is working normally",
+      "outage",
+      "not working",
+      "uptime",
+      "maintenance",
+      "incident"
+    ],
+    "text": "The status page shows live checks and uptime history.\nThe Status page in the Help Center shows whether the database, file storage and (when it is enabled) the Office editor are answering, and how quickly.\n- The server checks itself every 5 minutes and keeps 90 days of history.\n- A grey day means no checks were recorded, for example while the server itself was offline or restarting.\n- Planned maintenance and notices from the administrator are shown at the top.",
+    "page": "/support/status"
+  },
+  {
+    "id": "cant-sign-in",
+    "title": "I can’t sign in",
+    "keywords": [
+      "I can’t sign in",
+      "login",
+      "can't log in",
+      "locked out",
+      "wrong password",
+      "suspended",
+      "network",
+      "vpn",
+      "expired password"
+    ],
+    "text": "Wrong password, a missing code, or a closed door: what to do about each.\n- Wrong email address or password: check for typos and Caps Lock. Forgot the password? Use Forgot password? with your recovery key.\n- A code you don’t have: use a backup code or a passkey, or choose Lost your phone and your backup codes?.\n- Too many attempts: wait 15 minutes, then try again.\n- First password no longer valid: it works for 7 days. Ask the administrator for a new one.\n- Not from this network, or suspended: only your administrator can change that.",
+    "page": "/support/troubleshoot/sign-in"
+  },
+  {
+    "id": "upload-failed",
+    "title": "A file won’t upload",
+    "keywords": [
+      "A file won’t upload",
+      "upload error",
+      "upload stuck",
+      "too large",
+      "storage full",
+      "network error",
+      "retry",
+      "disk full"
+    ],
+    "text": "What the message says, and what helps.\n- Too large: a file can have up to 10 GB, unless your company has set another limit. Split it, or ask your administrator.\n- There is not enough storage left here.: free up space, or ask your administrator for more.\n- The server’s disk is full. Tell your administrator.: nothing you can do yourself. Your files are safe.\n- It stops part-way: keep the tab open and check the connection. It goes on by itself, or start it again: what is already there isn’t sent twice.",
+    "page": "/support/troubleshoot/upload"
+  },
+  {
+    "id": "page-didnt-load",
+    "title": "“This part of AVIkeep didn’t load”",
+    "keywords": [
+      "“This part of AVIkeep didn’t load”",
+      "error page",
+      "something went wrong",
+      "blank page",
+      "did not load",
+      "reload",
+      "crash",
+      "white screen"
+    ],
+    "text": "Usually an update arrived while your tab was open. Reload the page.\nWhen AVIkeep is updated while a tab is open, that tab can no longer load the parts it hasn’t used yet. It reloads itself once; if the message stays, choose Reload page.\nThe same message appears when the connection drops. Reconnect, then reload. Your data is not affected: an error on screen doesn’t change anything stored in your account.\nNote: If it keeps happening, open Technical details on the error screen, copy them, and send them to your administrator.",
+    "page": "/support/status"
+  },
+  {
+    "id": "vault-locked-screen",
+    "title": "Why AVIkeep asks for your password or PIN again",
+    "keywords": [
+      "Why AVIkeep asks for your password or PIN again",
+      "unlock",
+      "locked",
+      "enter password again",
+      "pin again",
+      "key missing",
+      "new browser",
+      "passkey"
+    ],
+    "text": "It is the lock in front of what only you may read.\nEnter your password: this browser doesn’t have the key to your encrypted things yet, for example after two weeks, in a new browser, or after signing in with a passkey that can’t open them. Your password opens them here. Nothing is lost.\nThe Vault asks for its PIN each time it has locked: after a while without use, after signing out, and in each new tab.\nNote: A passkey marked No password needed signs you in and opens everything except the Vault in one go.",
+    "page": "/vault"
+  },
+  {
+    "id": "email-code-not-arriving",
+    "title": "The email code didn’t arrive",
+    "keywords": [
+      "The email code didn’t arrive",
+      "no email",
+      "code not received",
+      "verification email",
+      "spam",
+      "resend"
+    ],
+    "text": "Check spam, wait a moment, then ask for a new code.\n1. Look in your spam or junk folder, and in the other tabs of your mailbox.\n2. Wait a minute: some providers deliver late.\n3. Choose Resend code. Only the newest code works, for 10 minutes.\n4. Is the address right? If not, choose Cancel the change and enter the right one. Your old address keeps working until the new one is confirmed.\n5. Still nothing? Ask your administrator. If the server can’t send email, the code is in its log."
+  }
+]

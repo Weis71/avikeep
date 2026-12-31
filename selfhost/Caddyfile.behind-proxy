@@ -1,0 +1,32 @@
+# HTTPS mode "behind-proxy": your own reverse proxy (Traefik, nginx, a load
+# balancer...) already does HTTPS and forwards to this server.
+#
+# Caddy serves plain HTTP on port 80 inside the stack (published on
+# AVIKEEP_HTTP_PORT), and believes the X-Forwarded-For your proxy sends only
+# when the request comes from AVIKEEP_PROXY_RANGES (default: private network
+# addresses). Your proxy must:
+#   * serve https://AVIKEEP_DOMAIN and forward to this port;
+#   * pass the Host header unchanged and set X-Forwarded-For and
+#     X-Forwarded-Proto (most do by default);
+#   * pass WebSocket upgrades (/api/ws).
+# AVIkeep itself refuses plain HTTP to the browser: the browser's encryption
+# API only exists on HTTPS pages.
+#
+# Set by scripts/install.sh in .env: AVIKEEP_PROXY_RANGES (optional).
+
+{
+	auto_https off
+	servers {
+		trusted_proxies static {$AVIKEEP_PROXY_RANGES:private_ranges}
+		# Read X-Forwarded-For from the right and stop at the first address
+		# that is not one of your proxies. Most proxies append to the header
+		# a visitor sent, so its leftmost entry is whatever the visitor typed;
+		# without this, Caddy would believe it.
+		trusted_proxies_strict
+	}
+	import /etc/caddy/global.d/*.caddy
+}
+
+:80 {
+	import /etc/caddy/avikeep-site.caddy
+}

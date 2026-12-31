@@ -1,0 +1,52 @@
+# ── Secrets / environment ──────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Certificates and keys, and compose settings of this machine only ────
+certs/
+docker-compose.override.yml
+
+# ── Dependencies ────────────────────────────────────────────────────────
+node_modules/
+vendor/
+
+# ── Build output ────────────────────────────────────────────────────────
+dist/
+build/
+.vite/
+
+# ── Test / coverage ─────────────────────────────────────────────────────
+coverage/
+*.out
+# The end-to-end tests' own server: its settings and administrator.
+e2e/.stack/
+
+# ── Logs ────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── Tooling / editor ────────────────────────────────────────────────────
+.claude/
+.vscode/
+.idea/
+*.swp
+
+# ── OS cruft ────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Go build artifacts ──────────────────────────────────────────────────
+backend/avikeep
+*.exe
+*.exe~
+*.dll
+*.test
+
+# ── Local data / uploads ────────────────────────────────────────────────
+backend/data/
+# Backups and database dumps made here: they hold password hashes and sealed
+# keys.
+/backups/

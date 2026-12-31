@@ -1,0 +1,257 @@
+# AVIkeep on a server of your own: a private cloud for you and the people you
+# invite.
+#
+# Start with scripts/install.sh. It writes .env (secrets, address, HTTPS mode,
+# and COMPOSE_FILE, so that plain `docker compose` commands use this file) and
+# starts everything. Afterwards, from this folder:
+#
+#   docker compose ps                  what runs
+#   docker compose logs -f backend     the server's log
+#   docker compose up -d --build       after an update
+#   docker compose exec backend ./avikeep help
+#                                      the server's own commands
+#
+# SELF-HOSTING.md explains the settings, the three ways to HTTPS, where your
+# data is, backups, restoring and updates.
+#
+# What runs:
+#   caddy     the only container that can be reached from outside. HTTPS: a
+#             Let's Encrypt certificate, its own local certificate authority,
+#             or plain HTTP behind a proxy you already have (selfhost/).
+#   frontend  nginx: the web app, and /api passed on to the backend
+#             (frontend/nginx.conf).
+#   backend   the AVIkeep server. The first account is made on the setup page;
+#             an administrator makes the others.
+#   postgres  the database.
+# Off unless you turn them on (COMPOSE_PROFILES in .env):
+#   onlyoffice  editing Office files together   (profile "onlyoffice")
+#   ollama      an AI model on this server      (profile "ai")
+#
+# Nothing here calls an outside service. Mail, AI services, Cloudflare's check
+# on the sign-in page and S3 storage stay off until you set their keys in .env.
+#
+# Never run `docker compose down -v`: -v deletes the volumes, which hold the
+# database, the files and the certificates.
+
+name: avikeep
+
+# Docker keeps what a container prints for ever unless it is told otherwise.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    # Long enough to write everything down before it stops.
+    stop_grace_period: 60s
+    logging: *logging
+    environment:
+      POSTGRES_USER: ${DB_USER:-avikeep}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set; run scripts/install.sh}
+      POSTGRES_DB: ${DB_NAME:-avikeep}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [avikeep]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    security_opt: ["no-new-privileges:true"]
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    # Running requests may end before it stops (backend/main.go).
+    stop_grace_period: 30s
+    logging: *logging
+    # Every setting comes from this file; .env.example explains them all.
+    env_file: ${AVIKEEP_ENV_FILE:-.env}
+    # What this stack fixes; .env cannot change it.
+    environment:
+      APP_ENV: production
+      APP_PORT: "8080"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      LOCAL_STORAGE_PATH: /data/storage
+      BACKUP_PATH: /data/backups
+      GEOIP_DB_PATH: /data/places/GeoLite2-City.mmdb
+      # Only this stack's own network (Caddy and nginx) may say where a visitor
+      # comes from, never the LAN or the internet. frontend/nginx.conf explains
+      # how the address arrives.
+      TRUSTED_PROXIES: ${AVIKEEP_SUBNET:-172.31.240.0/24}
+      # The optional services below, by their names on this network. The Office
+      # server is asked only once ONLYOFFICE_JWT_SECRET is set.
+      ONLYOFFICE_INTERNAL_URL: http://avikeep-onlyoffice
+      ONLYOFFICE_CALLBACK_BASE: http://avikeep-backend:8080
+    volumes:
+      # The files, encrypted with SERVER_KEYS: in the folder AVIKEEP_FILES_DIR,
+      # or else in a volume. The backend runs as the user "avikeep", which must
+      # own that folder (install.sh sees to it).
+      - ${AVIKEEP_FILES_DIR:-storage}:/data/storage
+      # The backups, encrypted with their own key: in the folder BACKUP_DIR,
+      # best on another disk. In the volume they do not survive this one.
+      - ${BACKUP_DIR:-backups}:/data/backups
+      # Optional: GeoLite2-City.mmdb in this folder shows from which town
+      # people sign in (docs/administration.md).
+      - ${PLACES_DIR:-places}:/data/places:ro
+    networks:
+      avikeep:
+        aliases: [avikeep-backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    security_opt: ["no-new-privileges:true"]
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    logging: *logging
+    networks: [avikeep]
+    depends_on: [backend]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    security_opt: ["no-new-privileges:true"]
+
+  caddy:
+    build:
+      context: ./selfhost
+      dockerfile: caddy.Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile.${AVIKEEP_HTTPS_MODE:-letsencrypt}", "--adapter", "caddyfile"]
+    environment:
+      AVIKEEP_DOMAIN: ${AVIKEEP_DOMAIN:-}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      AVIKEEP_PROXY_RANGES: ${AVIKEEP_PROXY_RANGES:-private_ranges}
+    ports:
+      # HTTP: the way to HTTPS and Let's Encrypt's check, or, behind your own
+      # proxy, the only port. selfhost/compose.https.yml adds 443.
+      - "${AVIKEEP_BIND:-0.0.0.0}:${AVIKEEP_HTTP_PORT:-80}:80"
+    volumes:
+      # Certificates, the ACME account and the local certificate authority.
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [avikeep]
+    depends_on: [frontend]
+    security_opt: ["no-new-privileges:true"]
+
+  # ── Optional ─────────────────────────────────────────────────────────────
+  # The Office editor (ONLYOFFICE Document Server), for documents that people
+  # edit together. Set ONLYOFFICE_JWT_SECRET and COMPOSE_PROFILES=onlyoffice in
+  # .env. It reads the documents it opens; a private document only goes there
+  # after its owner agreed.
+  #
+  # It has no `ports:` on purpose. It comes with an administration page, a
+  # command service and an example program that nobody else may reach: browsers
+  # get to it only through nginx, which refuses those (frontend/nginx.conf).
+  onlyoffice:
+    image: onlyoffice/documentserver:8.2
+    profiles: ["onlyoffice"]
+    restart: unless-stopped
+    logging: *logging
+    # Time to hand over what is open when it is stopped.
+    stop_grace_period: 1m
+    environment:
+      JWT_ENABLED: "true"
+      JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:-}
+      JWT_HEADER: "Authorization"
+      # The callback and the command service carry their token in the body.
+      JWT_IN_BODY: "true"
+      # AVIkeep doesn't use plugins. The program that looks for new ones on the
+      # internet would start all the same, and has filled a whole computer's
+      # memory doing so.
+      PLUGINS_ENABLED: "false"
+      # Otherwise it reserves 450 MB for a million connections.
+      NGINX_WORKER_CONNECTIONS: "8192"
+    # Whatever goes wrong in there, the rest of the server keeps its memory.
+    mem_limit: ${ONLYOFFICE_MEMORY:-4g}
+    memswap_limit: ${ONLYOFFICE_MEMORY:-4g}
+    volumes:
+      - onlyoffice_data:/var/www/onlyoffice/Data
+      - onlyoffice_log:/var/log/onlyoffice
+      - onlyoffice_cache:/var/lib/onlyoffice/documentserver/App_Data/cache/files
+      # What people write reaches AVIkeep every two minutes. Without this it
+      # comes when the last of them leaves, and until then this container alone
+      # has it. (After local.json, which the container writes for itself.)
+      - ./selfhost/onlyoffice.json:/etc/onlyoffice/documentserver/local-production-linux.json:ro
+    networks:
+      avikeep:
+        aliases: [avikeep-onlyoffice]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost/healthcheck || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  # A small AI model on this server, so that nothing leaves it. In .env:
+  #   COMPOSE_PROFILES=ai
+  #   OLLAMA_BASE_URL=http://avikeep-ollama:11434
+  #   AI_LOCAL_MODELS=qwen2.5:3b-instruct-q4_K_M
+  # then start it and fetch the model once (about 2 GB):
+  #   docker compose up -d
+  #   docker compose exec ollama ollama pull qwen2.5:3b-instruct-q4_K_M
+  # It asks nobody for a password, so it has no port.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      # Keep the model in memory: loading it again takes seconds.
+      OLLAMA_KEEP_ALIVE: -1
+      OLLAMA_MAX_LOADED_MODELS: 1
+      # Each parallel request has a cache of its own.
+      OLLAMA_NUM_PARALLEL: 2
+      OLLAMA_FLASH_ATTENTION: 1
+      OLLAMA_KV_CACHE_TYPE: q8_0
+      # The same as ollamaNumCtx in the backend: another size loads the model anew.
+      OLLAMA_CONTEXT_LENGTH: 4096
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      avikeep:
+        aliases: [avikeep-ollama]
+    healthcheck:
+      test: ["CMD-SHELL", "ollama --version >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+networks:
+  avikeep:
+    # A fixed range, so that TRUSTED_PROXIES above can name this network and
+    # nothing else. Change AVIKEEP_SUBNET in .env only if it collides with a
+    # network you already have (Docker then refuses to start the stack).
+    ipam:
+      config:
+        - subnet: ${AVIKEEP_SUBNET:-172.31.240.0/24}
+
+volumes:
+  postgres_data:
+  storage:
+  backups:
+  places:
+  caddy_data:
+  caddy_config:
+  onlyoffice_data:
+  onlyoffice_log:
+  onlyoffice_cache:
+  ollama_data:

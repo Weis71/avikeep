@@ -1,0 +1,44 @@
+# The end-to-end test's additions to docker-compose.selfhost.yml
+# (e2e/selfhost-setup.mjs). Never part of a real installation.
+#
+#  * Pebble, Let's Encrypt's own test server, is the certificate authority.
+#    Caddy asks it for the certificate exactly as it asks Let's Encrypt, and
+#    Pebble checks the challenge against Caddy on this network, where
+#    "avikeep.test" is Caddy's name.
+#  * The app network is internal: nothing on it can reach the internet, so
+#    the run also proves a private server needs none. Caddy and Pebble get a
+#    second, ordinary network for their published ports.
+services:
+  pebble:
+    image: ghcr.io/letsencrypt/pebble:latest
+    environment:
+      # Validate at once (no random delay), and never reject a nonce at random.
+      PEBBLE_VA_NOSLEEP: "1"
+      PEBBLE_WFE_NONCEREJECT: "0"
+    volumes:
+      - ./e2e/selfhost/pebble-config.json:/test/config/pebble-config.json:ro
+      # Pebble's own test certificates (its HTTPS endpoint), shared with Caddy
+      # so Caddy can trust that endpoint.
+      - pebble_certs:/test/certs
+    ports:
+      # The management API: the test reads Pebble's root certificate here.
+      - "127.0.0.1:${E2E_PEBBLE_PORT:-25000}:15000"
+    networks: [avikeep, edge]
+
+  caddy:
+    depends_on: [pebble]
+    volumes:
+      - ./e2e/selfhost/pebble.caddy:/etc/caddy/global.d/pebble.caddy:ro
+      - pebble_certs:/etc/caddy/pebble:ro
+    networks:
+      avikeep:
+        aliases: [avikeep.test]
+      edge: {}
+
+networks:
+  avikeep:
+    internal: true
+  edge: {}
+
+volumes:
+  pebble_certs:

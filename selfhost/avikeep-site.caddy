@@ -1,0 +1,23 @@
+# What every HTTPS mode serves: the AVIkeep app, through the nginx container.
+# Imported by the three Caddyfiles in this folder (docker-compose.selfhost.yml
+# mounts it at /etc/caddy/avikeep-site.caddy).
+
+header {
+	# AVIkeep only works over HTTPS (the browser's encryption API needs it), so
+	# browsers are told never to try plain HTTP again. For this name alone: other
+	# names under your domain may have to stay on HTTP. No "preload" either: that
+	# would ask browsers to hard-code your domain, a decision for you to make.
+	Strict-Transport-Security "max-age=63072000"
+	# Says less about the software behind the server.
+	-Server
+}
+
+reverse_proxy frontend:80 {
+	# The visitor's address as Caddy sees it, or, behind your own proxy, as
+	# that proxy reports it (only proxies listed in trusted_proxies count).
+	# This replaces any X-Real-IP the visitor sent; nginx reads it on this
+	# port (frontend/nginx.conf), and the
+	# backend gets exactly this address. A forged X-Forwarded-For changes
+	# nothing.
+	header_up X-Real-IP {client_ip}
+}

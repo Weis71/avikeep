@@ -1,0 +1,210 @@
+# AVIkeep on a developer's own computer: plain HTTP, reachable from this
+# computer only, with the database and the API open to local tools. To run a
+# server for people, use docker-compose.selfhost.yml; scripts/install.sh sets
+# it up (SELF-HOSTING.md).
+#
+#   cp .env.example .env
+#   docker compose up -d --build
+#   docker compose logs backend         prints "Setup code: ..."
+#   http://avikeep.localhost:8090/setup makes the first account with it
+#
+# Why "avikeep.localhost" and not "localhost": browsers share cookies between
+# all ports of one host name, so two web apps on "localhost" can sign each
+# other out. Chrome, Edge and Firefox know that every *.localhost name is this
+# computer; there is nothing to install or configure.
+#
+# AVIKEEP_STACK names the project, and with it every container, network and
+# volume. AVIKEEP_ENV_FILE is the settings file the backend reads. The E2E tests
+# use both to run an empty server of their own next to yours (e2e/README.md).
+#
+# Never run `docker compose down -v`: -v deletes the volumes, which hold the
+# database, the files and the server's key.
+name: ${AVIKEEP_STACK:-avikeep-dev}
+
+# Docker keeps what a container prints for ever unless it is told otherwise.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ${AVIKEEP_STACK:-avikeep-dev}-postgres
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: ${DB_USER:-avikeep}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-avikeep_secret}
+      POSTGRES_DB: ${DB_NAME:-avikeep}
+    volumes:
+      # The backend makes the tables when it starts (backend/internal/db), on a
+      # new volume and on an existing one alike: nothing is mounted for that.
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-avikeep} -d ${DB_NAME:-avikeep}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    container_name: ${AVIKEEP_STACK:-avikeep-dev}-backend
+    restart: unless-stopped
+    # Running requests may end before it stops (backend/main.go).
+    stop_grace_period: 30s
+    logging: *logging
+    networks:
+      default:
+        # The name ONLYOFFICE calls it back by (ONLYOFFICE_CALLBACK_BASE).
+        aliases: [avikeep-backend]
+    # Every setting comes from this file (.env.example explains them). Below
+    # is only what is different inside the container.
+    env_file: ${AVIKEEP_ENV_FILE:-.env}
+    environment:
+      APP_PORT: "8080"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      LOCAL_STORAGE_PATH: /data/storage
+      BACKUP_PATH: /data/backups
+      KEYS_DIR: /data/keys
+      GEOIP_DB_PATH: /data/places/GeoLite2-City.mmdb
+    ports:
+      # For debugging from this computer and for the Vite development server
+      # only; nginx reaches the backend over the containers' network. Never
+      # open it to a network: it would be a second front door without what
+      # nginx adds, and it would show /internal/onlyoffice/ to the neighbours.
+      - "127.0.0.1:${BACKEND_PORT:-8091}:8080"
+    volumes:
+      - backend_storage:/data/storage
+      - backend_keys:/data/keys
+      # A folder of this computer (BACKUP_DIR=./somewhere) or, without one, a
+      # volume. A real server puts its backups on another disk.
+      - ${BACKUP_DIR:-backend_backups}:/data/backups
+      # Optional: GeoLite2-City.mmdb in this folder shows from which town
+      # people sign in (docs/administration.md).
+      - ${PLACES_DIR:-backend_places}:/data/places:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: ${AVIKEEP_STACK:-avikeep-dev}-frontend
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      # Port 8080 of the container is the one that is opened directly, without
+      # Caddy in front (frontend/nginx.conf).
+      - "127.0.0.1:${FRONTEND_PORT:-8090}:8080"
+      - "[::1]:${FRONTEND_PORT:-8090}:8080"
+    depends_on:
+      - backend
+
+  # The Office editor (ONLYOFFICE Document Server), for documents that people
+  # edit together. Off unless you turn it on: set ONLYOFFICE_JWT_SECRET and
+  # COMPOSE_PROFILES=onlyoffice in .env.
+  #
+  # It has no `ports:` on purpose. It comes with an administration page, a
+  # command service and an example program that nobody else may reach: browsers
+  # get to it only through nginx, which refuses those (frontend/nginx.conf).
+  # JWT_ENABLED makes it take only documents the backend signed.
+  onlyoffice:
+    image: onlyoffice/documentserver:8.2
+    container_name: ${AVIKEEP_STACK:-avikeep-dev}-onlyoffice
+    restart: unless-stopped
+    logging: *logging
+    networks:
+      default:
+        # The name nginx and the backend call it by.
+        aliases: [avikeep-onlyoffice]
+    profiles: ["onlyoffice"]
+    # Time to hand over what is open when it is stopped.
+    stop_grace_period: 1m
+    environment:
+      JWT_ENABLED: "true"
+      JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:-}
+      JWT_HEADER: "Authorization"
+      # The callback and the command service carry their token in the body.
+      JWT_IN_BODY: "true"
+      # AVIkeep doesn't use plugins. The program that looks for new ones on the
+      # internet would start all the same, and has filled a whole computer's
+      # memory doing so.
+      PLUGINS_ENABLED: "false"
+      # Otherwise it reserves 450 MB for a million connections.
+      NGINX_WORKER_CONNECTIONS: "8192"
+    # Whatever goes wrong in there, the rest of the server keeps its memory.
+    mem_limit: ${ONLYOFFICE_MEMORY:-4g}
+    memswap_limit: ${ONLYOFFICE_MEMORY:-4g}
+    volumes:
+      - onlyoffice_data:/var/www/onlyoffice/Data
+      - onlyoffice_log:/var/log/onlyoffice
+      - onlyoffice_cache:/var/lib/onlyoffice/documentserver/App_Data/cache/files
+      # What people write reaches AVIkeep every two minutes. Without this it
+      # comes when the last of them leaves, and until then this container alone
+      # has it. (After local.json, which the container writes for itself.)
+      - ./selfhost/onlyoffice.json:/etc/onlyoffice/documentserver/local-production-linux.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost/healthcheck || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  # A small AI model on this computer, so that nothing leaves it. Off unless
+  # you turn it on, in .env:
+  #   COMPOSE_PROFILES=ai
+  #   OLLAMA_BASE_URL=http://avikeep-ollama:11434
+  #   AI_LOCAL_MODELS=qwen2.5:3b-instruct-q4_K_M
+  # then start it and fetch the model once (about 2 GB):
+  #   docker compose up -d
+  #   docker compose exec ollama ollama pull qwen2.5:3b-instruct-q4_K_M
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    container_name: ${AVIKEEP_STACK:-avikeep-dev}-ollama
+    restart: unless-stopped
+    logging: *logging
+    networks:
+      default:
+        # The name the backend calls it by (OLLAMA_BASE_URL).
+        aliases: [avikeep-ollama]
+    environment:
+      # Keep the model in memory: loading it again takes seconds.
+      OLLAMA_KEEP_ALIVE: -1
+      OLLAMA_MAX_LOADED_MODELS: 1
+      # Each parallel request has a cache of its own.
+      OLLAMA_NUM_PARALLEL: 2
+      OLLAMA_FLASH_ATTENTION: 1
+      OLLAMA_KV_CACHE_TYPE: q8_0
+      # The same as ollamaNumCtx in the backend: another size loads the model anew.
+      OLLAMA_CONTEXT_LENGTH: 4096
+    deploy:
+      resources:
+        # So that a model on a slow computer does not starve everything else.
+        limits: { memory: 4G }
+    ports:
+      # It asks nobody for a password, so it must never be on a network.
+      - "127.0.0.1:${OLLAMA_PORT:-11435}:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama --version >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  postgres_data:
+  backend_storage:
+  backend_keys:
+  backend_backups:
+  backend_places:
+  ollama_data:
+  onlyoffice_data:
+  onlyoffice_log:
+  onlyoffice_cache:

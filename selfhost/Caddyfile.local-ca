@@ -1,0 +1,23 @@
+# HTTPS mode "local-ca": a home or office network, no public domain.
+#
+# Caddy runs its own small certificate authority and signs the server's
+# certificate with it. Browsers trust it once you install the authority's root
+# certificate on each device (scripts/install.sh copies it to
+# selfhost/avikeep-root-ca.crt; SELF-HOSTING.md shows how per system). The
+# name in AVIKEEP_DOMAIN must resolve to this server on your network (your
+# router's DNS, or a hosts-file line); an IP address will not do, because
+# passkeys need a name.
+#
+# Set by scripts/install.sh in .env: AVIKEEP_DOMAIN.
+
+{
+	# The root certificate is installed on your devices by you, not inside
+	# the container.
+	skip_install_trust
+	import /etc/caddy/global.d/*.caddy
+}
+
+{$AVIKEEP_DOMAIN} {
+	tls internal
+	import /etc/caddy/avikeep-site.caddy
+}

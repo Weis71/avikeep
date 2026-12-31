@@ -1,0 +1,48 @@
+name: Something doesn't work
+description: A mistake in AVIkeep. For security problems see SECURITY.md instead.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **A security problem?** Please don't write it here. Use *Security → Report a vulnerability*, which only the maintainers can read.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it?
+      description: Step by step, starting from a page we know.
+      placeholder: |
+        1. Open Files
+        2. …
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Settings → About.
+    validations: { required: true }
+  - type: dropdown
+    id: install
+    attributes:
+      label: How does the server run?
+      options:
+        - Installed with scripts/install.sh
+        - docker compose up, on my own computer
+        - Another way
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Firefox 150 on Windows 11
+  - type: textarea
+    id: log
+    attributes:
+      label: The server's log
+      description: "`docker compose logs --since 10m backend`. Take out names and addresses. Never post `.env`, keys or codes."
+      render: text

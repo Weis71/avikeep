@@ -1,0 +1,8 @@
+# Not sent to the image build. The Dockerfile installs the dependencies itself
+# (npm ci) and then copies this folder over that install.
+#
+# A node_modules from this machine must not land on top of it: one installed on
+# Windows or macOS has programs that do not run in the Linux image.
+node_modules
+# Built inside the image.
+dist

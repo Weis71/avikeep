@@ -1,0 +1,33 @@
+// The sign-in pages.
+const auth = {
+  'login.showPassword': 'Show password',
+  'login.hidePassword': 'Hide password',
+  'login.capsLock': 'Caps Lock is on',
+  'login.ruleMet': 'Met',
+  'login.ruleNotMet': 'Not met',
+  'login.changeLanguage': 'Change language',
+  'lang.failed': 'This language could not be loaded. Check your connection and try again.',
+  'login.signedOut.idle': 'You were signed out because this page wasn’t used for a while. Sign in again to continue.',
+  'login.signedOut.suspended': 'Your account was suspended. Ask your administrator.',
+  'login.signedOut.ended': 'Your session has ended. That happens when you sign out on another device or change your password, when an administrator ends it, or after a long time.',
+  'login.suspended': 'This account is suspended. Ask your administrator.',
+  'login.suspendedReason': 'This account is suspended: {{reason}}',
+  'login.networkBlocked': 'You can’t sign in from this network. Connect through your company’s network or VPN, or ask your administrator.',
+  'login.passkeyNeeded': 'The password is right, but this account also needs its passkey. Use “Sign in with a passkey”.',
+  'login.passkeyLost': 'Lost your passkey?',
+  'login.subtitle.company': 'Sign in to {{company}}.',
+  'login.side.headline': 'Your company’s files, on your own server.',
+  'login.side.lead': 'Share and work together as you are used to. What is confidential gets a lock that only the people you choose can open.',
+  'login.side.point1': 'Your password never leaves your browser. The server only gets a proof made from it.',
+  'login.side.point2': 'The Vault and confidential spaces are locked in your browser. Not even an administrator can open them.',
+  'login.side.point3': 'All other files are encrypted on the server, and administrators can manage them. Each time a file is opened is recorded.',
+  'error.pwWeak': 'That is too easy to guess. Names, dates and common words count for little: four unrelated words work well.',
+  'pwRule.hard': 'Hard to guess',
+  'login.sealedAlt': 'Example: the file “Salaries-2026.xlsx” in a confidential space, and what the server keeps of it: its name and its contents, both sealed.',
+  'login.sealedDevice': 'In a confidential space',
+  'login.sealedServer': 'What the server keeps',
+  'login.sealedNote': 'Name and contents sealed in your browser',
+  'login.sealedExample': 'Example',
+}
+
+export default auth

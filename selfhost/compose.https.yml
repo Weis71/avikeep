@@ -1,0 +1,9 @@
+# Added to docker-compose.selfhost.yml by the HTTPS modes that Caddy serves
+# itself ("letsencrypt" and "local-ca"): the HTTPS port, over TCP and over UDP
+# for HTTP/3. Not used by "behind-proxy", where your own proxy holds 443.
+# scripts/install.sh lists this file in COMPOSE_FILE (in .env) when needed.
+services:
+  caddy:
+    ports:
+      - "${AVIKEEP_BIND:-0.0.0.0}:${AVIKEEP_HTTPS_PORT:-443}:443/tcp"
+      - "${AVIKEEP_BIND:-0.0.0.0}:${AVIKEEP_HTTPS_PORT:-443}:443/udp"

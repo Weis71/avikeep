@@ -1,0 +1,21 @@
+# HTTPS mode "letsencrypt": a public domain name pointing at this server.
+#
+# Caddy gets a certificate from Let's Encrypt and renews it on its own. Ports
+# 80 and 443 must reach this server from the internet (the certificate request
+# is checked over them), and AVIKEEP_DOMAIN's DNS record must point here.
+# Plain HTTP is redirected to HTTPS.
+#
+# Set by scripts/install.sh in .env: AVIKEEP_DOMAIN, ACME_EMAIL.
+
+{
+	# Let's Encrypt's contact for your account (problems with your
+	# certificates, changes to their terms).
+	email {$ACME_EMAIL}
+	# Extra global options, one file each (none by default; the end-to-end
+	# test adds Pebble, Let's Encrypt's test server, here).
+	import /etc/caddy/global.d/*.caddy
+}
+
+{$AVIKEEP_DOMAIN} {
+	import /etc/caddy/avikeep-site.caddy
+}

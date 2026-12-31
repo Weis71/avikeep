@@ -1,0 +1,1042 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   AVIkeep Global Design Tokens
+   All theme colours live here as CSS custom properties on [data-theme].
+   AppearanceContext.tsx injects --color-accent-* and data-theme onto <html>.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+@layer base {
+
+  /* ── Shared baseline ──────────────────────────────────────────────────────── */
+  html {
+    @apply antialiased;
+    /* 'Inter Variable' is the self-hosted optical-size build (main.tsx). Plain
+       'Inter' stays in the list for a machine that has it installed, in case the
+       bundled file has not arrived yet. font-optical-sizing is the browser
+       default; it is spelled out because it is what gives headings Inter's
+       display cut and body text its text cut from the same file. */
+    font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-optical-sizing: auto;
+    font-size: var(--app-font-size, 16px);
+  }
+
+  /* Every password field on the site ships its own show/hide eye button.
+     Microsoft Edge (Chromium) additionally injects its own native "reveal
+     password" eye inside the field once it has content, which renders on
+     top of ours — this hides Edge's built-in one so only the custom toggle
+     shows. No effect on other browsers, which don't implement this pseudo. */
+  input[type='password']::-ms-reveal,
+  input[type='password']::-ms-clear {
+    display: none;
+  }
+
+  /* ── Default accent (Ink) — matches AppearanceContext's default and
+     avoids a flash of the wrong accent before JS hydrates ── */
+  :root {
+    --color-accent:        #52525b;
+    --color-accent-light:  #a1a1aa;
+    --color-accent-dark:   #27272a;
+    --color-accent-shadow: rgba(82,82,91,0.25);
+    --accent-from:         #27272a;
+    --accent-to:           #71717a;
+    --accent-hover-from:   #27272a;
+    --accent-hover-to:     #52525b;
+    /* Accent, but safe to use as *text or icon* colour on the current theme's
+       surfaces. --color-accent-light is tuned for dark backgrounds (#a1a1aa on
+       near-black), so reusing it on the light theme's #ffffff produced ~2.3:1 —
+       legible only if you already knew what it said. The light theme flips this
+       to --color-accent-dark instead, so a component can write
+       `color: var(--color-accent-text)` once and stay readable in both. */
+    --color-accent-text:   var(--color-accent-light);
+
+    /* Density tokens — toggled via data-density attr on <html> */
+    --space-xs:   0.25rem;  /* 4px  */
+    --space-sm:   0.5rem;   /* 8px  */
+    --space-md:   1rem;     /* 16px */
+    --space-lg:   1.5rem;   /* 24px */
+    --space-xl:   2rem;     /* 32px */
+    --space-2xl:  3rem;     /* 48px */
+
+    /* Font size — overridden by AppearanceContext */
+    --app-font-size: 16px;
+
+    /* Border radius tokens — overridden by AppearanceContext.
+       Consumed through Tailwind's rounded-* utilities (see tailwind.config.js),
+       so the user's radius preference reaches every component for free.
+       Semantics, so the steps stay meaningful rather than decorative:
+         sm  chips, badges, small inputs
+         md  buttons, inputs, list rows
+         lg  cards, panels
+         xl  dialogs, sheets, popovers */
+    /* Graphite defaults (Dec 2026): a little rounder than the old 4/8/10/14,
+       so cards and dialogs read as soft objects lit from above rather than
+       ruled boxes. Must match BORDER_RADIUS_MAP.default in AppearanceContext,
+       which re-applies these at runtime; this copy only prevents a flash. */
+    --radius-sm:   6px;
+    --radius-md:   10px;
+    --radius-lg:   14px;
+    --radius-xl:   18px;
+    --radius-full: 9999px;
+
+    /* ── Primary action ────────────────────────────────────────────────────
+       The default Ink accent is a zinc, and a zinc gradient on a near-black
+       canvas reads as a disabled button. So the primary action is the INVERSE
+       of the canvas (near-white on dark, near-black on light) and the accent
+       is kept for state: focus rings, selection, the active marker.
+       Choosing a real accent colour in Appearance switches the primary action
+       to that colour (see the .accent-* override just below). */
+    --btn-primary-bg:    var(--inverse-bg);
+    --btn-primary-fg:    var(--inverse-fg);
+    --btn-primary-hover: var(--inverse-hover);
+
+    /* "Selected" tone — the active filter chip, the active panel row, a picked
+       option. Same idea as the primary action: with Ink it is a neutral lift
+       (a brighter fill and a stronger edge), with a real accent it is that
+       colour at low strength. One token set, so no component branches on it. */
+    --sel-bg:     var(--bg-selected);
+    --sel-border: var(--border-strong);
+    --sel-fg:     var(--text-primary);
+
+    /* ── Motion ────────────────────────────────────────────────────────────
+       Three durations and two curves, deliberately. Before this the codebase
+       carried five ad-hoc durations and no shared easing, so nothing felt
+       related. Anything outside this set is a bug, not a choice.
+         fast  state flips the user already expects (hover, focus, checkbox)
+         base  the default for entrances, exits and layout settles
+         slow  reserved for large surfaces (dialogs, sheets, page transitions)
+       --ease-out is the standard decelerate curve for things arriving on
+       screen; --ease-in-out is for things that move between two known states. */
+    --duration-fast:  120ms;
+    --duration-base:  180ms;
+    --duration-slow:  280ms;
+    --ease-out:       cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out:    cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Legacy alias — kept so existing `duration-DEFAULT` call sites and the
+       .no-animations kill switch keep working while call sites migrate. */
+    --transition-speed: var(--duration-base);
+
+    /* ── Type scale ────────────────────────────────────────────────────────
+       Eight steps, each a size/line-height pair. Replaces 21 distinct sizes,
+       11 of them arbitrary `text-[Npx]` values that bottomed out at 7px —
+       below the legible minimum and well under any contrast guidance.
+       Sizes are in rem so the Settings font-size preference still scales
+       everything; line heights are unitless for the same reason. */
+    --text-2xs:      0.6875rem;  /* 11px — dense metadata, table sub-labels */
+    --text-2xs-lh:   1.45;
+    --text-xs:       0.75rem;    /* 12px — secondary labels, captions */
+    --text-xs-lh:    1.5;
+    --text-sm:       0.875rem;   /* 14px — the UI workhorse */
+    --text-sm-lh:    1.5;
+    --text-base:     0.9375rem;  /* 15px — body copy and prose */
+    --text-base-lh:  1.6;
+    --text-lg:       1.0625rem;  /* 17px — card titles */
+    --text-lg-lh:    1.45;
+    --text-xl:       1.25rem;    /* 20px — section headings */
+    --text-xl-lh:    1.35;
+    --text-2xl:      1.5rem;     /* 24px — page titles */
+    --text-2xl-lh:   1.3;
+    --text-3xl:      1.875rem;   /* 30px — hero / empty-state headlines */
+    --text-3xl-lh:   1.25;
+    /* Two Graphite steps for the moments that carry the brand. Large sizes get
+       Inter's display cut automatically (optical sizing), so they can sit tight
+       without the letters crowding. */
+    --text-title:    1.625rem;   /* 26px — page titles (PageHeader) */
+    --text-title-lh: 1.2;
+    --text-display:  2.5rem;     /* 40px — the Home greeting, sign-in headline */
+    --text-display-lh: 1.08;
+  }
+
+  /* A chosen accent colour (anything but Ink) takes over the primary action.
+     AppearanceContext adds `accent-<name>` to <html>; before it runs the
+     :root defaults above are the Ink look, so there is no flash. */
+  html[class*='accent-']:not(.accent-ink) {
+    --btn-primary-bg:    var(--color-accent);
+    --btn-primary-fg:    #ffffff;
+    --btn-primary-hover: var(--color-accent-dark);
+    --sel-bg:     color-mix(in srgb, var(--color-accent) 13%, transparent);
+    --sel-border: color-mix(in srgb, var(--color-accent) 36%, transparent);
+    --sel-fg:     var(--color-accent-text);
+  }
+
+  /* ── Compact density overrides ───────────────────────────────────────────── */
+  [data-density='compact'] {
+    --space-xs:  0.125rem;
+    --space-sm:  0.25rem;
+    --space-md:  0.625rem;
+    --space-lg:  1rem;
+    --space-xl:  1.375rem;
+    --space-2xl: 2rem;
+
+    /* Shrink text slightly when compact — relative to the user's chosen font size */
+    font-size: calc(var(--app-font-size, 16px) * 0.9375);
+  }
+
+  /* ── Kill all transitions when animations are disabled ─────────────────────
+     Two triggers, one rule set. `.no-animations` is the in-app Settings
+     toggle; the media query is the OS-level accessibility preference, which
+     was previously honoured in exactly one component. A user who has asked
+     their operating system to reduce motion should never have to find a
+     setting inside our app to be listened to. */
+  .no-animations *,
+  .no-animations *::before,
+  .no-animations *::after {
+    animation-duration:        0.01ms !important;
+    animation-iteration-count: 1      !important;
+    transition-duration:       0.01ms !important;
+    transition-delay:          0ms    !important;
+    scroll-behavior:           auto   !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration:        0.01ms !important;
+      animation-iteration-count: 1      !important;
+      transition-duration:       0.01ms !important;
+      transition-delay:          0ms    !important;
+      scroll-behavior:           auto   !important;
+    }
+  }
+
+  /* ── Focus-visible ─────────────────────────────────────────────────────────
+     A single global keyboard-focus ring. Previously `focus-visible` appeared
+     in one file out of ~60, so tabbing through the app was mostly invisible —
+     the browser default outline is suppressed by Tailwind's preflight and
+     nothing replaced it.
+
+     :focus-visible (not :focus) means mouse users never see it and keyboard
+     users always do. The two-layer ring keeps the accent readable against
+     both the light and dark surfaces it may land on. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: none;
+    border-radius: inherit;
+    box-shadow:
+      0 0 0 2px var(--bg-base),
+      0 0 0 4px var(--color-accent-light, var(--color-accent));
+  }
+  /* For the controls a keyboard user Tabs to, the same ring one step more
+     specific (two classes' worth: :is() counts as its most specific entry,
+     [tabindex]; :not(:where()) counts nothing) than a single utility class.
+     Otherwise a control's resting shadow (`shadow-xs`, `[box-shadow:…]` on
+     Button and interactive Card, `ring-1` on the avatar) replaced the ring and
+     keyboard users saw no focus at all (found by e2e/ui-graphite.mjs). A
+     control that shows focus its own way still can: a `focus-visible:` or
+     `focus:` utility has the same specificity and comes later, as
+     `focus-visible:shadow-none` does on fields whose frame shows focus.
+     tabindex="-1" elements are left to the rule above: they are focus targets
+     the app moves to (dialog panels, the slide stage), not Tab stops, and a
+     ring around a whole dialog opened from the keyboard is noise.
+     border-radius stays above, at zero specificity, so controls keep their
+     own rounding. */
+  :is(a, button, input, select, textarea, summary, [tabindex]):not(:where([tabindex="-1"])):focus-visible {
+    box-shadow:
+      0 0 0 2px var(--bg-base),
+      0 0 0 4px var(--color-accent-light, var(--color-accent));
+  }
+
+  /* Skip link — the first tab stop on every page, visually hidden until
+     focused. Keyboard and screen-reader users can jump the sidebar instead of
+     tabbing through every nav item on every navigation. */
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 10000;
+  }
+  .skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    /* The focus ring as well as the lift: appearing is not enough of a sign. */
+    box-shadow:
+      0 0 0 2px var(--bg-base),
+      0 0 0 4px var(--color-accent-light, var(--color-accent)),
+      var(--shadow-lg);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     THEME TOKENS
+     Each [data-theme] block defines semantic colour variables.
+     Components reference --bg-base, --text-primary, etc. so a single
+     variable flip changes the entire UI without touching class names.
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /* ── Dark (default) ──────────────────────────────────────────────────────── */
+  [data-theme='dark'], html:not([data-theme]) {
+    /* Neutral near-black. The old navy (#070b18) was Tailwind's stock dark mode. Surfaces step up by a few
+       percent of lightness each: canvas < surface < elevated, with the rail one
+       step darker than the canvas so it reads as the frame, not a panel. */
+    /* Graphite (Dec 2026). The canvas is a hair deeper than the old #09090b so
+       the atmosphere's light pools have something to lift out of; each surface
+       then steps up by a few percent of lightness. */
+    --bg-base:           #0a0a0c;
+    --bg-rail:           #070709;
+    --bg-surface:        #111114;
+    --bg-elevated:       #18181c;
+    --bg-hover:          rgba(255,255,255,0.05);
+    --bg-selected:       rgba(255,255,255,0.08);
+    --bg-overlay:        rgba(17,17,20,0.95);
+    --bg-glass:          rgba(255,255,255,0.035);
+    --bg-glass-strong:   rgba(10,10,12,0.92);
+    --border-subtle:     rgba(255,255,255,0.06);
+    --border-default:    rgba(255,255,255,0.09);
+    --border-strong:     rgba(255,255,255,0.16);
+    --hairline:          rgba(255,255,255,0.07);
+    /* 1px light along a surface's top edge: the only "depth" cue on a dark
+       canvas where a drop shadow is invisible. */
+    --surface-highlight: inset 0 1px 0 rgba(255,255,255,0.06);
+    /* A faint wash of light across the top of a card, as if lit from above.
+       Painted as a background-image layer over the surface colour. */
+    --card-sheen:        linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 46%);
+    /* Workspace previews (KindArt): the desk a page sits on, the page, its
+       edge and the grey lines that stand for text. The page is lighter than
+       the desk in every theme, as paper is. */
+    --ws-desk:           #0c0c0f;
+    --ws-paper:          #1d1d22;
+    --ws-paper-edge:     rgba(255,255,255,0.08);
+    --ws-paper-line:     rgba(255,255,255,0.11);
+    /* Atmosphere (components/shell/Atmosphere.tsx): the lighting.
+       Three off-axis pools, cool up top, barely warm low right, plus grain and
+       a vignette. Monochrome on purpose: light temperature, not colour. */
+    --atm-cool:          rgba(120,140,190,0.10);
+    --atm-cool-2:        rgba(150,160,200,0.055);
+    --atm-warm:          rgba(190,165,140,0.05);
+    --atm-grain:         0.05;
+    --atm-vignette:      rgba(0,0,0,0.5);
+    /* Contrast measured against bg-surface: 17.3 / 7.4 / 5.6 / 3.6. */
+    --text-primary:      #f4f4f5;
+    --text-secondary:    #a1a1aa;
+    --text-tertiary:     #8b8b95;
+    /* Placeholder/disabled only; clears the 3:1 UI-component floor. */
+    --text-muted:        #6a6a73;
+    --inverse-bg:        #f4f4f5;
+    --inverse-fg:        #09090b;
+    --inverse-hover:     #ffffff;
+    --grid-dot:          rgba(255,255,255,0.055);
+    --scrollbar-thumb:   rgba(255,255,255,0.12);
+    --scrollbar-hover:   rgba(255,255,255,0.22);
+    --select-bg:         #17171b;
+    --select-color:      #f4f4f5;
+
+    /* ── Semantic state colours ────────────────────────────────────────────
+       Every one of these replaces a raw hex literal that was repeated across
+       components (#34d399 ×37, #fbbf24 ×31, #fb7185 ×27, #6b7280 ×30 …).
+       Because they were literals they could not follow the theme, so the same
+       green was used on white and on near-black. Each has a -soft background
+       and a -border companion so a status pill is one decision, not three.  */
+    --color-success:        #34d399;
+    --color-success-soft:   rgba(52,211,153,0.12);
+    --color-success-border: rgba(52,211,153,0.30);
+    --color-warning:        #fbbf24;
+    --color-warning-soft:   rgba(251,191,36,0.12);
+    --color-warning-border: rgba(251,191,36,0.30);
+    --color-danger:         #fb7185;
+    --color-danger-soft:    rgba(251,113,133,0.12);
+    --color-danger-border:  rgba(251,113,133,0.30);
+    --color-info:           #60a5fa;
+    --color-info-soft:      rgba(96,165,250,0.12);
+    --color-info-border:    rgba(96,165,250,0.30);
+    --color-violet:         #a78bfa;
+    --color-violet-soft:    rgba(167,139,250,0.12);
+    --color-violet-border:  rgba(167,139,250,0.30);
+
+    /* ── Data visualisation (Space Lens) ───────────────────────────────────
+       One hue per file type, in a fixed order, so a type keeps its colour on
+       every chart. Checked with the dataviz palette validator against this
+       surface: lightness band, chroma floor, colour-blind separation of
+       neighbours, and 3:1 contrast all pass. "Other" is deliberately grey.
+       --viz-series is the single-series ink (no identity to carry), kept
+       neutral to match the monochrome brand. */
+    --viz-images:    #338ced;
+    --viz-videos:    #e76624;
+    --viz-audio:     #00a888;
+    --viz-documents: #d28e05;
+    --viz-archives:  #e24d8b;
+    --viz-code:      #0aac23;
+    --viz-other:     #71717a;
+    --viz-series:    #a1a1aa;
+    --viz-track:     rgba(255,255,255,0.07);
+
+    /* ── Elevation ─────────────────────────────────────────────────────────
+       Four steps replacing ad-hoc shadow-2xl / shadow-lg usage, mirroring the
+       layered approach: a hairline pass for definition plus a soft
+       pass for depth. This is what replaces backdrop-blur — depth comes from
+       light, not from frosting whatever is behind the element. */
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.40);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.40), 0 3px 8px -2px rgba(0,0,0,0.40);
+    --shadow-md: 0 2px 4px rgba(0,0,0,0.40), 0 12px 28px -6px rgba(0,0,0,0.55);
+    --shadow-lg: 0 4px 8px rgba(0,0,0,0.35), 0 32px 72px -16px rgba(0,0,0,0.70);
+    /* 3D glass surfaces */
+    --glass-bg:          rgba(16,16,19,0.66);
+    --glass-border:      rgba(255,255,255,0.12);
+    --glass-highlight:   rgba(255,255,255,0.10);
+    --glass-shadow:      rgba(0,0,0,0.55);
+    --surface-glass-inner: rgba(12,12,15,0.58);  /* readable glass over the nebula photo */
+    color-scheme: dark;
+  }
+
+  /* ── Light ───────────────────────────────────────────────────────────────── */
+  [data-theme='light'] {
+    /* Neutral paper: a hair off-white canvas with pure-white cards, so a card
+       lifts by contrast instead of needing a heavy shadow. Contrast against
+       bg-surface (#fff): 19.1 / 8.1 / 5.5 / 3.7. */
+    /* Graphite paper: graphite ink on a cool, barely-grey sheet, cards in pure
+       white so they lift by contrast, the rail a step lighter than the canvas. */
+    --bg-base:           #f5f5f7;
+    --bg-rail:           #fbfbfc;
+    --bg-surface:        #ffffff;
+    --bg-elevated:       #f0f0f2;
+    --bg-hover:          rgba(15,15,20,0.045);
+    --bg-selected:       rgba(15,15,20,0.075);
+    --bg-overlay:        rgba(245,245,247,0.95);
+    --bg-glass:          rgba(240,240,242,0.70);
+    --bg-glass-strong:   rgba(240,240,242,0.90);
+    --border-subtle:     rgba(15,15,20,0.07);
+    --border-default:    rgba(15,15,20,0.11);
+    --border-strong:     rgba(15,15,20,0.20);
+    --hairline:          rgba(15,15,20,0.09);
+    --surface-highlight: inset 0 1px 0 rgba(255,255,255,0.9);
+    /* On white a top sheen would be invisible; a white card is already lit. */
+    --card-sheen:        linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 100%);
+    --ws-desk:           #eeeef1;
+    --ws-paper:          #ffffff;
+    --ws-paper-edge:     rgba(15,15,20,0.08);
+    --ws-paper-line:     rgba(15,15,20,0.10);
+    /* The light theme’s atmosphere: softer pools, finer grain. */
+    --atm-cool:          rgba(90,120,190,0.07);
+    --atm-cool-2:        rgba(120,140,200,0.05);
+    --atm-warm:          rgba(200,170,140,0.06);
+    --atm-grain:         0.022;
+    --atm-vignette:      rgba(15,23,42,0.06);
+    --text-primary:      #0f0f12;
+    --text-secondary:    #4f4f58;
+    --text-tertiary:     #686872;
+    --text-muted:        #85858f;
+    --inverse-bg:        #111113;
+    --inverse-fg:        #fafafa;
+    --inverse-hover:     #26262b;
+    --grid-dot:          rgba(15,15,20,0.075);
+    --scrollbar-thumb:   rgba(0,0,0,0.12);
+    --scrollbar-hover:   rgba(0,0,0,0.22);
+    --select-bg:         #ffffff;
+    --select-color:      #0f0f12;
+
+    /* Semantic state colours — darker than their dark-theme counterparts so
+       they stay legible on white. Same token names, so components never
+       branch on theme. Each reaches 4.5:1 (small text) on its own -soft
+       tint, also where that tint sits on the page background: success was
+       #059669 (3.35:1 there), warning #b45309 (4.39) and danger #dc2626
+       (4.13). Same hues, a little darker. */
+    --color-success:        #047653;
+    --color-success-soft:   rgba(4,118,83,0.10);
+    --color-success-border: rgba(4,118,83,0.25);
+    --color-warning:        #a74d08;
+    --color-warning-soft:   rgba(167,77,8,0.10);
+    --color-warning-border: rgba(167,77,8,0.25);
+    --color-danger:         #c62222;
+    --color-danger-soft:    rgba(198,34,34,0.10);
+    --color-danger-border:  rgba(198,34,34,0.25);
+    /* blue-700, not 600. Status badges put this colour on --color-info-soft,
+       which is the same hue at 10% over white; #2563eb measured exactly
+       4.50:1 there, sitting on the AA floor rather than clearing it.
+       #1d4ed8 measures 5.83:1 on the badge and 6.70:1 on plain white. */
+    --color-info:           #1d4ed8;
+    --color-info-soft:      rgba(37,99,235,0.10);
+    --color-info-border:    rgba(37,99,235,0.25);
+    --color-violet:         #6d28d9;
+    --color-violet-soft:    rgba(124,58,237,0.10);
+    --color-violet-border:  rgba(124,58,237,0.25);
+
+    /* Data visualisation: the light steps of the same hues. Four of them sit
+       below 3:1 on white (validator WARN), so every chart that uses them also
+       prints its figures beside the marks and offers a table view. */
+    --viz-images:    #257de0;
+    --viz-videos:    #f47230;
+    --viz-audio:     #00b894;
+    --viz-documents: #f2a600;
+    --viz-archives:  #ee7fac;
+    --viz-code:      #008a17;
+    --viz-other:     #8b8b95;
+    --viz-series:    #71717a;
+    --viz-track:     rgba(0,0,0,0.06);
+
+    /* Elevation — light mode needs far less opacity than dark to read as
+       lifted; the same values would look like soot on white. */
+    --shadow-xs: 0 1px 2px rgba(15,15,20,0.05);
+    --shadow-sm: 0 1px 2px rgba(15,15,20,0.05), 0 2px 6px -1px rgba(15,15,20,0.05);
+    --shadow-md: 0 2px 4px rgba(15,15,20,0.05), 0 8px 20px -4px rgba(15,15,20,0.09);
+    --shadow-lg: 0 4px 8px rgba(15,15,20,0.05), 0 24px 56px -12px rgba(15,15,20,0.17);
+    /* 3D glass surfaces */
+    --glass-bg:          rgba(255,255,255,0.62);
+    --glass-border:      rgba(15,15,20,0.10);
+    --glass-highlight:   rgba(255,255,255,0.85);
+    --glass-shadow:      rgba(15,15,20,0.20);
+    --surface-glass-inner: rgba(255,255,255,0.72);  /* readable glass (light theme) */
+    /* See the note on --color-accent-text in the accent block above: on white,
+       the accent has to go darker, not lighter. */
+    --color-accent-text:   var(--color-accent-dark);
+    color-scheme: light;
+  }
+
+  /* ── Midnight (OLED pure black) ──────────────────────────────────────────── */
+  [data-theme='midnight'] {
+    /* Same neutral family as dark, pushed to true black for OLED. The two dark
+       themes differ in backdrop only, never in how readable the text is. */
+    --bg-base:           #000000;
+    --bg-rail:           #000000;
+    --bg-surface:        #09090a;
+    --bg-elevated:       #111113;
+    --bg-hover:          rgba(255,255,255,0.04);
+    --bg-selected:       rgba(255,255,255,0.07);
+    --bg-overlay:        rgba(0,0,0,0.97);
+    --bg-glass:          rgba(255,255,255,0.03);
+    --bg-glass-strong:   rgba(0,0,0,0.94);
+    --border-subtle:     rgba(255,255,255,0.055);
+    --border-default:    rgba(255,255,255,0.085);
+    --border-strong:     rgba(255,255,255,0.15);
+    --hairline:          rgba(255,255,255,0.075);
+    --surface-highlight: inset 0 1px 0 rgba(255,255,255,0.05);
+    --card-sheen:        linear-gradient(180deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0) 46%);
+    --ws-desk:           #040405;
+    --ws-paper:          #141417;
+    --ws-paper-edge:     rgba(255,255,255,0.075);
+    --ws-paper-line:     rgba(255,255,255,0.10);
+    /* OLED: true black stays true black, so no light pools and no grain. */
+    --atm-cool:          transparent;
+    --atm-cool-2:        transparent;
+    --atm-warm:          transparent;
+    --atm-grain:         0;
+    --atm-vignette:      transparent;
+    --text-primary:      #ececef;
+    --text-secondary:    #a1a1aa;
+    --text-tertiary:     #8b8b95;
+    --text-muted:        #6a6a73;
+    --inverse-bg:        #ececef;
+    --inverse-fg:        #000000;
+    --inverse-hover:     #ffffff;
+    --grid-dot:          rgba(255,255,255,0.05);
+    --scrollbar-thumb:   rgba(255,255,255,0.08);
+    --scrollbar-hover:   rgba(255,255,255,0.15);
+    --select-bg:         #09090a;
+    --select-color:      #ececef;
+
+    /* Semantic state colours — same values as the dark theme; both sit on
+       dark backdrops, so splitting them would create a difference with no
+       reason behind it. */
+    --color-success:        #34d399;
+    --color-success-soft:   rgba(52,211,153,0.12);
+    --color-success-border: rgba(52,211,153,0.30);
+    --color-warning:        #fbbf24;
+    --color-warning-soft:   rgba(251,191,36,0.12);
+    --color-warning-border: rgba(251,191,36,0.30);
+    --color-danger:         #fb7185;
+    --color-danger-soft:    rgba(251,113,133,0.12);
+    --color-danger-border:  rgba(251,113,133,0.30);
+    --color-info:           #60a5fa;
+    --color-info-soft:      rgba(96,165,250,0.12);
+    --color-info-border:    rgba(96,165,250,0.30);
+    --color-violet:         #a78bfa;
+    --color-violet-soft:    rgba(167,139,250,0.12);
+    --color-violet-border:  rgba(167,139,250,0.30);
+
+    /* Data visualisation: the dark steps (validated against #101013; this
+       surface is darker still, so every contrast only improves). */
+    --viz-images:    #338ced;
+    --viz-videos:    #e76624;
+    --viz-audio:     #00a888;
+    --viz-documents: #d28e05;
+    --viz-archives:  #e24d8b;
+    --viz-code:      #0aac23;
+    --viz-other:     #71717a;
+    --viz-series:    #a1a1aa;
+    --viz-track:     rgba(255,255,255,0.07);
+
+    /* Elevation — pushed harder than the dark theme because pure-black
+       surfaces swallow a soft shadow entirely. */
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.60);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.60), 0 2px 6px -1px rgba(0,0,0,0.50);
+    --shadow-md: 0 2px 4px rgba(0,0,0,0.60), 0 8px 20px -4px rgba(0,0,0,0.60);
+    --shadow-lg: 0 4px 8px rgba(0,0,0,0.50), 0 24px 56px -12px rgba(0,0,0,0.75);
+    /* 3D glass surfaces */
+    --glass-bg:          rgba(12,12,14,0.64);
+    --glass-border:      rgba(255,255,255,0.09);
+    --glass-highlight:   rgba(255,255,255,0.07);
+    --glass-shadow:      rgba(0,0,0,0.7);
+    --surface-glass-inner: rgba(6,6,10,0.6);  /* readable glass over the nebula photo */
+    color-scheme: dark;
+  }
+
+  /* ── Apply semantic vars to html/body ────────────────────────────────────── */
+  html, body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    transition:
+      background-color var(--transition-speed) ease,
+      color            var(--transition-speed) ease;
+  }
+
+  /* ── Scrollbars ──────────────────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+    transition: background var(--transition-speed) ease;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+  /* ── Native select theming ───────────────────────────────────────────────── */
+  select option {
+    background-color: var(--select-bg);
+    color: var(--select-color);
+  }
+
+  /* ── Light-mode legacy overrides (for components using html.light selectors) */
+  html.light body { background-color: var(--bg-base); color: var(--text-primary); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   Opacity-modifier fallbacks for CSS-variable-backed colours
+   Tailwind's bg-{color}/NN syntax needs a colour it can parse to blend the
+   alpha into. `surface` / `surface-base` / `surface-elevated` (tailwind.config.js)
+   resolve to bare `var(--bg-*)` hex strings, which Tailwind can't parse for
+   alpha compositing — it silently drops the utility instead of emitting broken
+   CSS, so e.g. `dark:bg-surface-base/50` compiled to nothing and elements fell
+   through to their light-mode `bg-white` even in dark/midnight theme. Only the
+   opacity-suffixed class names actually used in the app need a hand-written
+   fallback here; the plain (non-suffixed) utilities already compile correctly.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@layer utilities {
+  .bg-surface\/60 { background-color: color-mix(in srgb, var(--bg-surface) 60%, transparent); }
+  .dark\:bg-surface\/50:is(.dark *) { background-color: color-mix(in srgb, var(--bg-surface) 50%, transparent); }
+  .dark\:bg-surface\/60:is(.dark *) { background-color: color-mix(in srgb, var(--bg-surface) 60%, transparent); }
+  .dark\:bg-surface-base\/50:is(.dark *) { background-color: color-mix(in srgb, var(--bg-base) 50%, transparent); }
+  .dark\:bg-surface-base\/80:is(.dark *) { background-color: color-mix(in srgb, var(--bg-base) 80%, transparent); }
+  /* Named distinctly (not `hover:bg-surface-elevated/60`) because that exact
+     class name collides with a Tailwind-recognised candidate that fails to
+     generate — the JIT engine drops both its own attempt and this hand-written
+     rule when they share a selector, so the whole declaration silently
+     vanished from the build until it was renamed. */
+  .row-hover-elevated:hover { background-color: color-mix(in srgb, var(--bg-elevated) 60%, transparent); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   Component layer — design system primitives
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+
+  /* ── Surfaces (formerly "glass") ───────────────────────────────────────────
+     Class names kept so the ~40 existing call sites don't all have to change
+     in one commit, but the implementation is now solid: an opaque surface,
+     a hairline border, and a shadow for depth.
+
+     backdrop-filter was removed, not softened. It forces the element onto its
+     own compositing layer and re-filters everything behind it on every scroll
+     frame — the main reason glassy dashboards feel heavy on mid-range
+     hardware. The visual difference is small; the scroll difference is not. */
+  /* Graphite: each surface also carries --card-sheen, a faint wash of light
+     across its top, layered over the solid colour (no transparency, no blur). */
+  .glass {
+    background: var(--card-sheen), var(--bg-surface);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--surface-highlight), var(--shadow-sm);
+  }
+  .glass-strong {
+    background: var(--card-sheen), var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--surface-highlight), var(--shadow-md);
+  }
+
+  /* ── AVIkeep Console type + texture ─────────────────────────────────────────
+     The small vocabulary that makes the app read as one designed system:
+       .eyebrow   a quiet uppercase label that names a place or a group
+       .num       tabular figures, so storage, counts and sizes line up
+       .canvas-grid  the page canvas. It used to draw a faint dot grid; in
+                  Graphite the texture is the app-wide atmosphere (light,
+                  grain, vignette: shell/Atmosphere.tsx), and a second
+                  texture on top of it only made the canvas busier. The class
+                  stays for its stacking role.                            */
+  .eyebrow {
+    font-size: var(--text-2xs);
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1, 'cv11' 1; }
+  .canvas-grid { position: relative; isolation: isolate; }
+
+  /* Home's light: two soft pools behind the greeting that drift across ~40s,
+     transform only (no repaint, no blur). It reuses the atmosphere tokens, so
+     Midnight (transparent pools) has none, and the global motion rules above
+     stop the drift under Reduce motion and the in-app animations switch. */
+  .home-light {
+    background:
+      radial-gradient(38% 52% at 26% 46%, var(--atm-cool) 0%, transparent 72%),
+      radial-gradient(30% 44% at 64% 30%, var(--atm-cool-2) 0%, transparent 72%),
+      radial-gradient(26% 40% at 82% 62%, var(--atm-warm) 0%, transparent 72%);
+    animation: home-light-drift 40s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  @keyframes home-light-drift {
+    from { transform: translate3d(-3%, 0, 0) scale(1); }
+    to   { transform: translate3d(3%, 3%, 0) scale(1.05); }
+  }
+
+  /* Help Center. .sc-fill is a page that fills the window under the
+     Help Center header (whose height the shell measures into
+     --sc-header-h), so its panes scroll inside instead of the window.
+     .sc-tabs is the phone tab row: it scrolls sideways without a bar. */
+  .sc-fill {
+    height: calc(100vh - var(--sc-header-h, 64px));
+    height: calc(100dvh - var(--sc-header-h, 64px));
+    min-height: 30rem;
+  }
+  .sc-tabs { scrollbar-width: none; }
+  .sc-tabs::-webkit-scrollbar { display: none; }
+
+  /* Accent-driven gradient text */
+  .gradient-text {
+    background: linear-gradient(to right, var(--color-accent-light), var(--color-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Primary button — uses runtime accent variables */
+  .btn-primary {
+    @apply px-4 py-2.5 font-medium rounded-lg;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    box-shadow: var(--shadow-xs);
+    transition: background-color var(--transition-speed) ease, transform var(--transition-speed) ease;
+  }
+  .btn-primary:hover {
+    background: var(--btn-primary-hover);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* Secondary button */
+  .btn-secondary {
+    @apply px-4 py-2.5 font-medium rounded-lg;
+    background: var(--bg-glass);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    transition: all var(--transition-speed) ease;
+  }
+  .btn-secondary:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+
+  /* Input */
+  .input-dark {
+    @apply w-full rounded-lg py-2.5 px-4 outline-none;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    transition: border-color var(--transition-speed) ease;
+  }
+  .input-dark::placeholder { color: var(--text-muted); }
+  .input-dark:focus { border-color: var(--color-accent); }
+
+  /* Modal panel */
+  .modal-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+  }
+
+  /* Density-aware section spacing */
+  .section-padding {
+    padding: var(--space-lg);
+  }
+
+  /* Accent ring utility */
+  .ring-accent { box-shadow: 0 0 0 2px var(--color-accent); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   Theme switch transitions
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* There used to be a `*, *::before, *::after { transition: background-color,
+   border-color, color, box-shadow }` rule here, meant to make theme flips feel
+   gradual. It was the single biggest source of jank in the app.
+
+   Measured on a 3,001-element dashboard (see the numbers that motivated this):
+     with the rule     18,005 concurrent CSS transitions, 254–1137 ms blocked
+     without it        0 transitions,                        68–206 ms blocked
+   It starts roughly six transitions PER ELEMENT — one per animatable property
+   per element and pseudo-element — so every flip asked the compositor to drive
+   tens of thousands of colour animations at once. box-shadow was the worst of
+   the four: it repaints rather than composites.
+
+   Worse, the cost was permanent, not flip-only: every element in the app
+   carried four registered transitions for its entire lifetime.
+   The `html.theme-transitioning *` fallback that used to sit below made it
+   measurably worse again (511–904 ms), because an `!important` override on `*`
+   forces a full restyle on top of the transitions it is modifying.
+
+   The cross-fade now comes entirely from the View Transition snapshot below:
+   the browser rasterises the before/after frames once and dissolves them on
+   the GPU, which is both smoother and effectively free. Components that want
+   a hover fade declare their own `transition-colors` (every design-system
+   primitive already does) rather than inheriting a global one. */
+
+/* View Transition API — the whole theme cross-fade. Old and new page snapshots
+   dissolve on the compositor; no per-element work. Browsers without support
+   (Firefox, older Safari) simply swap instantly, which measured clean at
+   73–187 ms and reads as crisp rather than janky. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { animation: theme-fade-out 0.22s ease forwards; }
+::view-transition-new(root) { animation: theme-fade-in  0.22s ease forwards; }
+
+@keyframes theme-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes theme-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Reduced motion: skip the dissolve entirely rather than shortening it. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   PREMIUM MICRO-INTERACTIONS — reusable hover utilities (no cursor-follow glow)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* Gentle lift + accent shadow on hover (cards, tiles). */
+.lift-hover {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease, border-color 0.28s ease;
+  will-change: transform;
+}
+.lift-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px -18px var(--color-accent-shadow);
+}
+.no-animations .lift-hover { transition: none; }
+
+/* (The block that stood here described the old glassmorphism build-up:
+   translucent backdrop-blurred fill, inset highlight, diagonal sheen, and a
+   per-surface GPU compositing layer to stop the blur from repainting into
+   blocky artifacts. All of it is gone — surfaces are opaque now, so there is
+   no blur to rasterize and no artifact to work around. See SETTINGS SURFACES
+   below for what replaced it.) */
+/* ═══════════════════════════════════════════════════════════════════════════════
+   SETTINGS SURFACES
+   ───────────────────────────────────────────────────────────────────────────────
+   This block used to implement a "single-blur strategy": one fixed blurred
+   layer behind the Settings panel, with every inner card left semi-transparent
+   so it revealed that one blur instead of computing its own. It existed to work
+   around square compositor artifacts ("carreau") that appeared when N cards
+   each ran their own backdrop-filter over the live star canvas.
+
+   With backdrop-filter gone the workaround is gone too: cards are opaque, so
+   there is nothing to re-blur, no tiling artifact to avoid, and no need for the
+   per-card GPU layer (translateZ(0) + will-change) that the old hover lift
+   required to stay crisp. That also removes a permanent compositing layer per
+   card, which is the cheapest performance win in this file.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.glass-card,
+.glass-panel {
+  position: relative;
+  background: var(--card-sheen), var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--surface-highlight), var(--shadow-sm);
+}
+.glass-card {
+  cursor: pointer;
+  /* Only the properties that actually change — not `all`. Transitioning `all`
+     makes the browser watch every animatable property, including layout ones. */
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow   var(--duration-base) var(--ease-out),
+    background   var(--duration-base) var(--ease-out);
+}
+.glass-card:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--border-default));
+  box-shadow: var(--shadow-md);
+}
+.glass-card.is-active {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent), var(--shadow-md);
+}
+.no-animations .glass-card { transition: none; }
+
+/* Settings inherits the global .glass / .glass-strong, which are now solid —
+   no per-context override needed any more. */
+
+/* ── Brand mark (BrandMark.tsx) ───────────────────────────────────────────────── */
+.brand-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 30%;
+  /* Official brand treatment: black knot on a white tile. */
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 6px 18px -6px var(--color-accent-shadow),
+              inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  color: #0a0f1c; /* the knot glyph renders in currentColor */
+}
+.brand-mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 48%);
+  pointer-events: none;
+}
+.brand-mark__swirl {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3));
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brand-mark--interactive:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px -8px var(--color-accent-shadow),
+              inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+.brand-mark--interactive:hover .brand-mark__swirl { transform: scale(1.07); }
+.no-animations .brand-mark,
+.no-animations .brand-mark__swirl { transition: none; }
+
+/* ── Brand spinner (BrandSpinner.tsx) — the one loading indicator ────────────── */
+/* The exact knot artwork, masked, with an accent band sweeping across it. */
+.brand-spinner {
+  display: inline-block;
+  flex: none;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  background:
+    linear-gradient(115deg,
+      var(--accent-from) 0%, var(--accent-from) 38%,
+      var(--gradient-mid) 50%,
+      var(--accent-to) 62%, var(--accent-to) 100%);
+  background-size: 260% 100%;
+  animation: brand-charge 1.4s ease-in-out infinite;
+}
+@keyframes brand-charge {
+  0%   { background-position: 130% 0; }
+  100% { background-position: -130% 0; }
+}
+/* Same global rule that already freezes every other animation when the user
+   disables Animations — show the static accent knot instead. */
+.no-animations .brand-spinner { animation: none !important; background: var(--accent-from); }
+.no-animations .yai-nav-item,
+.no-animations .yai-nav-icon { transition: none; }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   AVIkeep Workspace — document page typography
+   Scoped to .workspace-page so it can never leak into the rest of the app. The
+   contentEditable surface produces bare HTML tags (Tailwind's preflight strips
+   all default heading/list styling), so a document would otherwise render as
+   undifferentiated text. Every value below is a design-system token, which is
+   what keeps the page correct in light, dark and midnight without an override.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* Placeholder for the empty page. :empty alone misses the <br> Chrome inserts
+   on first focus, so the <br>-only case is matched too. */
+.workspace-page:empty::before,
+.workspace-page:has(> br:only-child)::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.workspace-page > * + * { margin-top: 0.85em; }
+
+.workspace-page h1 {
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl-lh);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+.workspace-page h2 {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl-lh);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+.workspace-page h3 {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg-lh);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.workspace-page ul,
+.workspace-page ol { padding-left: 1.5rem; }
+.workspace-page ul { list-style: disc; }
+.workspace-page ol { list-style: decimal; }
+.workspace-page li { margin-top: 0.25em; }
+.workspace-page li::marker { color: var(--text-tertiary); }
+
+.workspace-page blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding-left: 1rem;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.workspace-page pre {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+.workspace-page code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.workspace-page a {
+  color: var(--color-accent-light, var(--color-accent));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* The caret and selection should read as the user's chosen accent, the same
+   cue every other focused control in the app uses. */
+.workspace-page { caret-color: var(--color-accent); }
+.workspace-page ::selection {
+  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+}

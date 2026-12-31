@@ -1,0 +1,130 @@
+[
+ {
+  "what": "a usual one",
+  "password": "correct horse battery staple",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "3b1c585ed26d98061d8bcc8b407731dfb50a83612da9f507e2fd220055c17290",
+  "seal_key": "4ed043bc22581269e7f0456a1dbdb19f0dc613ff98b726b30b32d24ef36b2baf"
+ },
+ {
+  "what": "the number of rounds counts",
+  "password": "correct horse battery staple",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 600000,
+  "sign_in_key": "2faf7ef36d8f63fbfaf336f8077274b38b2aa10c58be8bd612b8e5e190846283",
+  "seal_key": "cbf0eb33cd9423196c4b168ed84235fc52577d01f9d6ad4a68dbf3110a673e9b"
+ },
+ {
+  "what": "the salt counts",
+  "password": "correct horse battery staple",
+  "salt": "f0e1d2c3b4a5968778695a4b3c2d1e0f00112233445566778899aabbccddeeff",
+  "rounds": 1000,
+  "sign_in_key": "48828b24bda5c309e84a8205c7ed0ee71a099d502178c1d8b705a30b7e6a6197",
+  "seal_key": "ef78157c7e8b39868c306ade19b7413a380ecdf5bd66e791fd55513788a16d66"
+ },
+ {
+  "what": "spaces at the ends are part of a password",
+  "password": " correct horse battery staple ",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "810f032d17ece168c0abecf20605d6de4dfb89cd8560540e408c9cb9a2d9cd86",
+  "seal_key": "0a28d851083bef55fd5fca97533f2105da8b63abd3cee17b34e2d309183552b3"
+ },
+ {
+  "what": "one letter, written as one character",
+  "password": "Gr\u00fc\u00dfe aus K\u00f6ln",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "4b9539378236ca36fa021a6bec032aabbe9c1e3ebccae25fe012f71a6e4b7db2",
+  "seal_key": "c9849c9ae29b1d7bad86c82fa9052731f14db9ba35a9c451299eda952b7a6ab3"
+ },
+ {
+  "what": "the same letters, written as two",
+  "password": "Gru\u0308\u00dfe aus Ko\u0308ln",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "4b9539378236ca36fa021a6bec032aabbe9c1e3ebccae25fe012f71a6e4b7db2",
+  "seal_key": "c9849c9ae29b1d7bad86c82fa9052731f14db9ba35a9c451299eda952b7a6ab3"
+ },
+ {
+  "what": "full-width letters",
+  "password": "\uff30\uff21\uff33\uff33word-123",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "d9d5a81b143d5a0605314f8b717539947d70eb801a415a8a9b892cf653d8069d",
+  "seal_key": "9f43ad209ad9ae4431a4c1bd284f612d927e1028505e7a4ccbd2da3db926044c"
+ },
+ {
+  "what": "Arabic",
+  "password": "\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0661\u0662\u0663",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "e37ff50894b9bc9e13dcfba47954dfd69290ee972b077a7b85f1f2673f882587",
+  "seal_key": "fb77032a7a6c90a2da93232eb7ab761cd761e2562de807780c0c4cdc64589cde"
+ },
+ {
+  "what": "an emoji",
+  "password": "my \ud83d\udd11 is here",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "ae86dd915d40ec7605f48626a2191aab212a3016fe47caeedff6e5efe48b93f8",
+  "seal_key": "518dee29ce8171f5e6f29edd9ce3d1322918ac3c78131dc4ff8c2ee00f3759cf"
+ },
+ {
+  "what": "a first password as it is shown",
+  "password": "7KQ2M-XR4TD-9HFWN-C3VJP",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "e06c2c113efc9fd3dc8d79d5ec09134134a151db83bedd22e25cfffed690a5c6",
+  "seal_key": "287b01db6324d8ddc0e2551b9613c10ab6ab65639ca75cf6d207df1bf6684ede"
+ },
+ {
+  "what": "without dashes, in small letters",
+  "password": "7kq2mxr4td9hfwnc3vjp",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "e06c2c113efc9fd3dc8d79d5ec09134134a151db83bedd22e25cfffed690a5c6",
+  "seal_key": "287b01db6324d8ddc0e2551b9613c10ab6ab65639ca75cf6d207df1bf6684ede"
+ },
+ {
+  "what": "with spaces",
+  "password": "  7kq2m xr4td 9hfwn c3vjp ",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "e06c2c113efc9fd3dc8d79d5ec09134134a151db83bedd22e25cfffed690a5c6",
+  "seal_key": "287b01db6324d8ddc0e2551b9613c10ab6ab65639ca75cf6d207df1bf6684ede"
+ },
+ {
+  "what": "look-alikes",
+  "password": "O1O1O-I1l1L-00000-11111",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "119fe58fe0fdbe235aec9e26749f4dfea21aaea8a40f9277071e046a8842ceb5",
+  "seal_key": "3d15107a9a818a8cb3b3124fc4d1b1a16fee87557e8e322ce6f31fc167c40621"
+ },
+ {
+  "what": "with U, which no code has: a password of its own",
+  "password": "7KQ2M-XR4TD-9HFWN-C3VJU",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "8ee42274260e9b0ce55ac399566ab3b5f2f927cd34973aaf17df4760e14224a5",
+  "seal_key": "206afd1c900bd42029bd911c79b425498856cd71f1d6026ba04662b0e8358b69"
+ },
+ {
+  "what": "dashes elsewhere: a password of its own",
+  "password": "7KQ-2MXR4TD9HFWNC3VJP",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "c47d3b7e9f7d96da35ca12f7735d162f7e204e5e9b001cc7325d5456ffc78d5b",
+  "seal_key": "dc477eb8e0f035a3353b875222bf5d1a6fca3600a25adaf69c8af7eb41bb8e18"
+ },
+ {
+  "what": "21 characters: a password of its own",
+  "password": "7KQ2M-XR4TD-9HFWN-C3VJPA",
+  "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "rounds": 1000,
+  "sign_in_key": "7271937fecdd394daba59de05918c077231e26932ae8af25a2354a27ec30f838",
+  "seal_key": "15db4d0e58d6eea299e7dbec279ccde98c0be8154055ba43794bf38187ba11e2"
+ }
+]

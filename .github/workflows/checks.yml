@@ -1,0 +1,105 @@
+# What every change is checked with. The same commands work on your own
+# computer: CONTRIBUTING.md.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # By hand, with the browser tests as well (they take about half an hour).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Types, and every text in all languages
+        run: npx tsc --noEmit -p .
+      - run: npm run lint
+      - run: npm test
+      - name: Known holes in packages
+        run: npm audit --omit=dev
+
+  server:
+    name: Server
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Formatting
+        run: |
+          unformatted="$(docker run --rm -v "$PWD/backend:/src:ro" -w /src golang:1.27-alpine gofmt -l .)"
+          if [ -n "$unformatted" ]; then echo "not formatted with gofmt:"; echo "$unformatted"; exit 1; fi
+      - name: Vet and tests, with a database of their own
+        run: ./scripts/test-backend.sh
+      - name: Known holes in packages
+        run: docker run --rm -v "$PWD/backend:/src:ro" -v avikeep-gomod:/go/pkg/mod -w /src golang:1.27-alpine go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  installation:
+    name: Scripts and compose files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash -n scripts/*.sh
+      - name: The installer writes settings that both compose files accept
+        run: |
+          ./scripts/install.sh --yes --no-start --https letsencrypt --domain cloud.example.org --email admin@example.org
+          docker compose config --quiet
+          docker compose -f docker-compose.yml --env-file .env.example config --quiet
+
+  browser:
+    name: Browser tests
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node e2e/test-stack.mjs up --no-admin
+      - name: Every suite, one after the other
+        env:
+          E2E_OUT: ${{ runner.temp }}/pictures
+        run: |
+          failed=''
+          for suite in first-day standard-storage confidential-vault workspace administration account backup-restore; do
+            node "e2e/$suite.mjs" || failed="$failed $suite"
+          done
+          node e2e/test-stack.mjs down
+          node e2e/selfhost-setup.mjs || failed="$failed selfhost-setup"
+          if [ -n "$failed" ]; then echo "failed:$failed"; exit 1; fi
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7

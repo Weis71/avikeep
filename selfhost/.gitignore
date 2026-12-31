@@ -1,0 +1,4 @@
+# Written by scripts/install.sh in the "local-ca" mode: this server's own
+# certificate authority, for installing on your devices. Public, but it belongs
+# to one server, not to the repository.
+avikeep-root-ca.crt

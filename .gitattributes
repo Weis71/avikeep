@@ -1,0 +1,14 @@
+# Text files are LF everywhere, also in a Windows checkout: shell scripts break
+# on CRLF ("bash\r: command not found"), and gofmt reports CRLF files as
+# unformatted.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+
+# The maintainer's own notes: not part of an exported copy (git archive).
+CLAUDE.md export-ignore
+docs/open-source-plan.md export-ignore
+docs/private-cloud-plan.md export-ignore
+docs/two-storage-models-plan.md export-ignore
