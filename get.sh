@@ -29,7 +29,8 @@ set -euo pipefail
 VERSION='1.0.0-beta.1' # the version this script installs; the same as in frontend/package.json
 RELEASES='https://github.com/Weis71/avikeep/releases/download'
 
-die()  { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }
+SAID=0
+die()  { printf '\033[31merror:\033[0m %s\n' "$*" >&2; SAID=1; exit 1; }
 ok()   { printf '\033[32m  ok\033[0m    %s\n' "$*"; }
 note() { printf '\033[33m  note\033[0m  %s\n' "$*"; }
 say()  { printf '%s\n' "$*"; }
@@ -129,7 +130,8 @@ download() { # leaves the unpacked version in $TEMP/avikeep
   [ -f "$TEMP/avikeep/scripts/install.sh" ] || die 'the download does not contain AVIkeep. Nothing was installed'
 }
 
-version_in() { sed -n 's/^  "version": "\(.*\)",$/\1/p' "$1/frontend/package.json" 2>/dev/null | head -n 1; }
+# The version in a folder; nothing if AVIkeep is not there.
+version_in() { [ ! -f "$1/frontend/package.json" ] || sed -n 's/^  "version": "\(.*\)",$/\1/p' "$1/frontend/package.json"; }
 
 # Puts the new program files where the old ones are. What belongs to this
 # installation stays: .env, the certificate authority's copy, your own files.
@@ -220,7 +222,8 @@ main() {
   case "$DIR" in /*) ;; *) DIR="$PWD/$DIR" ;; esac
   DIR="${DIR%/}"
   TEMP="$(mktemp -d)"
-  trap 'rm -rf "$TEMP"' EXIT
+  # Never stop without a word.
+  trap 'code=$?; rm -rf "$TEMP"; [ "$code" = 0 ] || [ "$SAID" = 1 ] || printf "error: this stopped unexpectedly. Please report it, with the lines above: https://github.com/Weis71/avikeep/issues\n" >&2' EXIT
 
   say
   say "AVIkeep $VERSION"
@@ -244,6 +247,7 @@ main() {
   fi
 
   cd "$DIR"
+  SAID=1 # from here on install.sh does the talking
   if [ "$TERMINAL" = 1 ]; then
     $SUDO ./scripts/install.sh ${rest[@]+"${rest[@]}"} < /dev/tty
   else

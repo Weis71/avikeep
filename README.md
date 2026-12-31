@@ -22,6 +22,8 @@
 > **This is a beta.** It is tested, but no outside expert has audited its security yet, and it is new. Keep a
 > second copy of anything you can't lose. [What it doesn't do yet](#beta-what-to-expect)
 
+![The files of a person in AVIkeep](docs/images/files.png)
+
 ## Install
 
 One command. It looks for Docker and offers to install it, downloads AVIkeep and compares its checksum, makes the
@@ -63,6 +65,8 @@ use, education and small companies ([its terms](https://www.docker.com/legal/doc
 
 A company needs both: files that survive when somebody leaves, and papers that nobody but a few may read.
 AVIkeep keeps them apart, and always shows which one you are in.
+
+![The Vault: encrypted in the browser, readable by its owner alone](docs/images/vault.png)
 
 | | **Files** (standard storage) | **Vault** (confidential) |
 |---|---|---|
