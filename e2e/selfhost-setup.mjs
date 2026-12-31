@@ -23,7 +23,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import http from 'node:http'
 import https from 'node:https'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import tls from 'node:tls'
 import { newAccountKey, sealUnderPassword, stretchNew } from './account-keys.mjs'
 import { newPassword, totp } from './accounts.mjs'
@@ -54,6 +54,7 @@ const plain = (s) => String(s ?? '').replace(/\x1b\[[0-9;]*m/g, '')
 if (BASH !== 'bash' && !existsSync(BASH)) throw new Error(`no bash at ${BASH}; set E2E_BASH (Git Bash on Windows)`)
 if (existsSync(CA_COPY)) throw new Error(`${CA_COPY} exists (a real installation's?): move it away first, this test writes that file`)
 mkdirSync(SHOTS, { recursive: true })
+mkdirSync(dirname(FILES_DIR), { recursive: true }) // Docker would make it as root's, and only root could tidy up
 mkdirSync(RUN_DIR, { recursive: true })
 console.log(`run ${TAG}: a new installation at ${ORIGIN}; screenshots in ${SHOTS}`)
 
