@@ -1,24 +1,33 @@
-// Safari for the browser tests (macOS only), through Apple's own safaridriver.
-// It gives what e2e/cdp.mjs gives for Edge and Chrome, as far as a test of the
-// main way through the app needs it: running code in the page, typing, and
-// pictures. Safari must allow it once: `sudo safaridriver --enable`.
+// Safari and Firefox for the browser tests, through their own drivers. It gives
+// what e2e/cdp.mjs gives for Edge and Chrome, as far as a test of the main way
+// through the app needs it: running code in the page, typing, and pictures.
+//
+// Safari (macOS only) must allow it once: `sudo safaridriver --enable`. Firefox
+// needs Mozilla's geckodriver in the PATH.
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-export async function launchSafari({ port = 4567, width = 1440, height = 920 } = {}) {
-  const driver = spawn('safaridriver', ['-p', String(port)], { stdio: 'ignore' })
+const KINDS = {
+  safari: { program: 'safaridriver', wants: { browserName: 'safari' } },
+  firefox: { program: 'geckodriver', wants: { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless'] } } },
+}
+
+export async function launchOther(kind, { port = 4567, width = 1440, height = 920 } = {}) {
+  const { program, wants } = KINDS[kind]
+  const driver = spawn(program, ['--port', String(port)], { stdio: 'ignore' })
+  driver.on('error', (e) => console.error(`${program}: ${e.message}`))
   const ask = async (method, path, body) => {
     const r = await fetch(`http://127.0.0.1:${port}${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) })
     const { value } = await r.json()
-    if (!r.ok) throw new Error(`Safari: ${value?.error}: ${value?.message}`)
+    if (!r.ok) throw new Error(`${kind}: ${value?.error}: ${value?.message}`)
     return value
   }
   let session
   for (let i = 0; !session; i++) {
-    try { session = await ask('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } }) } catch (e) {
-      if (i > 40) { driver.kill(); throw new Error(`Safari did not start: ${e.message}`) }
+    try { session = await ask('POST', '/session', { capabilities: { alwaysMatch: wants } }) } catch (e) {
+      if (i > 40) { driver.kill(); throw new Error(`${kind} did not start: ${e.message}`) }
       await sleep(500)
     }
   }
@@ -44,10 +53,10 @@ export async function launchSafari({ port = 4567, width = 1440, height = 920 } =
   }
   return {
     evaluate, waitFor, logs: [],
-    version: `Safari ${session.capabilities.browserVersion}`,
-    on() {}, // Safari does not tell what a page asks for
+    version: `${session.capabilities.browserName} ${session.capabilities.browserVersion}`,
+    on() {}, // these drivers do not tell what a page asks for
     async send(method, { text } = {}) {
-      if (method !== 'Input.insertText') throw new Error(`Safari cannot do ${method}`)
+      if (method !== 'Input.insertText') throw new Error(`${kind} cannot do ${method}`)
       const field = Object.values(await ask('GET', at('/element/active')))[0]
       await ask('POST', at(`/element/${field}/value`), { text })
     },

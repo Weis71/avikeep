@@ -211,7 +211,7 @@
     $there = Get-VersionIn $Dir
     if ($there -and (Test-Path "$Dir\.env")) {
       if (-not [IO.File]::ReadAllText("$Dir\.env").StartsWith($Marker)) { Stop-Here "$Dir\.env was not written by this installer. Move it away, or choose another folder with `$env:AVIKEEP_DIR" }
-      if ($there -eq $Version -and -not $env:AVIKEEP_ARCHIVE) { Ok "AVIkeep $Version is already in $Dir" }
+      if ($there -eq $Version -and -not $env:AVIKEEP_ARCHIVE -and -not (Test-Path "$Dir\.update-unfinished")) { Ok "AVIkeep $Version is already in $Dir" }
       else {
         Say "AVIkeep $there is in $Dir."
         if ($Ask -and -not (Test-Yes "Update it to $Version? (What changes: https://github.com/Weis71/avikeep/blob/main/CHANGELOG.md)")) { Say 'Nothing was changed.'; return }
@@ -223,6 +223,8 @@
           Say 'Making a backup first...'
           if (-not (Invoke-Shown 'docker' @('compose', 'exec', '-T', 'backend', './avikeep', 'backup'))) { Stop-Here 'the backup failed, so nothing was updated. Its message is above' }
         }
+        # Until everything is built: if this breaks off, the next run goes on here.
+        New-Item -ItemType File -Force "$Dir\.update-unfinished" | Out-Null
         # What belongs to this installation stays: .env and your own files.
         foreach ($part in 'backend', 'frontend', 'docs', 'e2e', 'scripts', 'selfhost', '.github') { if (Test-Path "$Dir\$part") { Remove-Item "$Dir\$part" -Recurse -Force } }
         Get-ChildItem "$Temp\avikeep" -Force | Copy-Item -Destination $Dir -Recurse -Force
@@ -257,6 +259,7 @@
           $with = @('compose', 'build'); if ($build) { $with += '--pull' }
           if (-not (Invoke-Shown 'docker' ($with + $service))) { Stop-Here "building `"$service`" failed; its message is above. Run this command again to go on" }
         }
+        Remove-Item "$Dir\.update-unfinished" -Force -ErrorAction SilentlyContinue
       }
       Say 'Starting...'
       if (-not (Invoke-Shown 'docker' @('compose', 'up', '-d'))) { Stop-Here 'AVIkeep did not start; the message is above' }

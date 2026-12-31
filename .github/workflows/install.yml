@@ -55,6 +55,11 @@ jobs:
         run: ./e2e/one-command.sh update
       - name: Uninstalling
         run: ./e2e/one-command.sh uninstall
+      - name: A new installation, used in Firefox
+        if: matrix.on == 'ubuntu-24.04'
+        run: ./e2e/one-command.sh install && ./e2e/one-command.sh use --firefox && ./e2e/one-command.sh uninstall
+        env:
+          E2E_OUT: ${{ runner.temp }}/pictures/firefox
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

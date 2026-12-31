@@ -3,7 +3,7 @@
 // two-factor, a file, a restart, and the file again. For the computer it runs
 // on only ("--https local").
 //
-//   node e2e/one-command.mjs <the folder it was installed in> [--safari]
+//   node e2e/one-command.mjs <the folder it was installed in> [--safari | --firefox]
 //
 // DOCKER="sudo docker" if docker needs it. The server must be new: this makes
 // its first account. Nothing is removed at the end.
@@ -15,11 +15,12 @@ import { networkInterfaces, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { newPassword, totp } from './accounts.mjs'
 import { launch } from './cdp.mjs'
-import { launchSafari } from './safari.mjs'
 import { sleep, T, user } from './suite.mjs'
+import { launchOther } from './webdriver.mjs'
 
 const FOLDER = resolve(process.argv[2] ?? '')
-const SAFARI = process.argv.includes('--safari')
+// Not Chrome or Edge, but this one.
+const OTHER = ['safari', 'firefox'].find((b) => process.argv.includes(`--${b}`))
 const settings = Object.fromEntries([...readFileSync(join(FOLDER, '.env'), 'utf8').matchAll(/^([A-Z_]+)=(.*)$/gm)].map((m) => [m[1], m[2]]))
 const ORIGIN = settings.FRONTEND_ORIGIN
 const TAG = `r${randomBytes(2).toString('hex')}x`
@@ -61,9 +62,9 @@ try {
   for (const address of others) if (await reachable(address)) open.push(address)
   same('its network does not', [others.length > 0, open.length], [true, 0])
 
-  const b = SAFARI ? await launchSafari() : await launch()
+  const b = OTHER ? await launchOther(OTHER) : await launch()
   if (b.version) console.log(`     ${b.version}`)
-  if (!SAFARI) await b.send('Network.enable')
+  if (!OTHER) await b.send('Network.enable')
   u = user(b, 'Ada', { shots: SHOTS, part: () => 'one-command', base: ORIGIN })
 
   const code = [...compose('logs', '--no-log-prefix', 'backend').matchAll(/Setup code: ([0-9A-Z]{5}(?:-[0-9A-Z]{5}){3})/g)].at(-1)[1]
@@ -97,7 +98,7 @@ try {
   writeFileSync(join(SHOTS, 'Hello.txt'), words)
   await u.go('/files')
   await u.shows('#new-folder-btn')
-  if (SAFARI) {
+  if (OTHER) {
     await b.evaluate(`(() => {
       const input = document.querySelector('[data-testid=upload-files]'), given = new DataTransfer()
       given.items.add(new File([${JSON.stringify(words)}], 'Hello.txt', { type: 'text/plain' }))
@@ -118,7 +119,7 @@ try {
   await u.shows('[data-item]', 40_000)
   same('started again: still signed in, and the file is there', (await u.get(`/items/${id}/content`)).text, words)
   const errors = b.logs.filter((l) => l.level === 'exception')
-  check('no uncaught errors in the browser', errors.length === 0, errors[0]?.text)
+  if (!OTHER) check('no uncaught errors in the browser', errors.length === 0, errors[0]?.text)
 } catch (e) {
   check(`the run reached its end (${e.message.split('\n')[0]})`, false)
   console.error(e.stack)

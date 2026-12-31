@@ -36,10 +36,11 @@ note() { printf '\033[33m  note\033[0m  %s\n' "$*"; }
 say()  { printf '%s\n' "$*"; }
 
 # yes_to "question": asks on the terminal, also when this script comes through
-# a pipe. Enter means yes. Without a terminal the answer is no.
+# a pipe. Enter means yes. Without a terminal, or with --yes, nothing is asked,
+# and what would need a yes is not done.
 yes_to() {
   local answer
-  [ "$TERMINAL" = 1 ] || return 1
+  [ "$TERMINAL" = 1 ] && [ "$ASK" = 1 ] || return 1
   printf '%s [Y/n]: ' "$1" > /dev/tty
   IFS= read -r answer < /dev/tty || answer=n
   case "$answer" in ''|[Yy]|[Yy][Ee][Ss]) return 0 ;; *) return 1 ;; esac
@@ -79,14 +80,16 @@ install_docker_mac() {
 # Leaves in $SUDO what docker commands need in front of them: nothing, or sudo.
 # Nobody is added to the "docker" group: whoever is in it is as good as root.
 find_docker() {
-  local i
+  local i mac=/Applications/Docker.app
+  # Docker Desktop that was never opened has not put its command in place yet.
+  if [ "$SYSTEM" = Darwin ] && [ -d "$mac" ] && ! command -v docker >/dev/null 2>&1; then PATH="$PATH:$mac/Contents/Resources/bin"; fi
   if ! command -v docker >/dev/null 2>&1; then
     if [ "$SYSTEM" = Darwin ]; then install_docker_mac; else install_docker_linux; fi
     hash -r
   fi
   if ! docker info >/dev/null 2>&1; then
     if [ "$SYSTEM" = Darwin ]; then
-      if [ -d /Applications/Docker.app ]; then
+      if [ -d "$mac" ]; then
         say 'Starting Docker Desktop. The first time, it asks you to accept its terms and'
         say 'for your password: look for its window.'
         open -a Docker || true
@@ -156,7 +159,7 @@ compose() {
   (
     cd "$DIR"
     while IFS= read -r line || [ -n "$line" ]; do
-      case "$line" in [A-Za-z_]*=*) unset "${line%%=*}" ;; esac
+      case "$line" in [A-Za-z_]*=*) unset "${line%%=*}" 2>/dev/null || true ;; esac
     done < <(as_owner cat .env)
     exec $SUDO docker compose "$@"
   )
@@ -176,11 +179,14 @@ update() { # update <the version that is there>
     say 'Making a backup first...'
     compose exec -T backend ./avikeep backup </dev/null || die 'the backup failed, so nothing was updated. Its message is above; --no-backup updates without one'
   fi
+  # Until everything is built: if this breaks off, the next run goes on here.
+  as_owner touch "$DIR/.update-unfinished"
   replace_files
   say 'Building the new version (several minutes; the server goes on running)...'
   for part in backend frontend caddy; do
     compose build --pull "$part" || die "building \"$part\" failed; its message is above. The old version is still running. Run this again to go on"
   done
+  as_owner rm -f "$DIR/.update-unfinished"
 }
 
 # ── ──────────────────────────────────────────────────────────────────────────
@@ -235,7 +241,7 @@ main() {
 
   there="$(version_in "$DIR")"
   if [ -n "$there" ] && [ -e "$DIR/.env" ]; then
-    if [ "$there" = "$VERSION" ] && [ -z "${AVIKEEP_ARCHIVE:-}" ]; then ok "AVIkeep $VERSION is already in $DIR"; else update "$there"; fi
+    if [ "$there" = "$VERSION" ] && [ ! -e "$DIR/.update-unfinished" ] && [ -z "${AVIKEEP_ARCHIVE:-}" ]; then ok "AVIkeep $VERSION is already in $DIR"; else update "$there"; fi
   else
     if [ -d "$DIR" ] && [ -n "$(ls -A "$DIR")" ] && [ -z "$there" ]; then
       die "$DIR exists and has other things in it. Choose another folder with --dir"

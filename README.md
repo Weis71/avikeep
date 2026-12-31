@@ -51,15 +51,28 @@ You would rather read a script before you run it? [get.sh](get.sh) and [get.ps1]
 
 ### Where it runs
 
-| System | | Tested |
+"Tested" means that the command above was run there on a machine without AVIkeep, that somebody then created an
+account and used it in a browser, updated it, and removed it again
+([the test](.github/workflows/install.yml)).
+
+| System | With | Tested |
 |---|---|---|
-| Windows 11 | with Docker Desktop, for this computer only | Yes, with Windows 11 Pro: installing, updating, restoring, removing |
+| Ubuntu 22.04, 24.04, 26.04 | Docker, which the command installs | Yes; 24.04 also on ARM64 |
+| Debian 12, 13 | Docker, which the command installs | Yes |
+| Fedora 44 | Docker, which the command installs | Yes |
+| Windows 11 | Docker Desktop, for this computer only | Yes, by hand, on Windows 11 Pro with Docker Desktop already there |
+| macOS with an Intel processor | Docker Desktop, or Colima | Yes, macOS 15 with Colima. Not with Docker Desktop |
+| macOS with Apple Silicon | Docker Desktop, or Colima | **Only in parts:** the command starts there, and the server runs on ARM64 under Linux. The two together are not tested yet. Tell us how it goes |
+| Other Linux systems that [Docker supports](https://docs.docker.com/engine/install/) | Docker | No, but nothing speaks against it |
+| Windows 10 | Docker Desktop | No. Microsoft has ended its support for it |
+| Windows Server, 32-bit systems | | Not supported |
 
 All of them need a 64-bit processor, 3 GB of free disk space for the program, and about 3 GB of memory that Docker may
 use while it builds; running, it needs well under 1 GB. Docker Desktop, for Windows and macOS, is free for personal
 use, education and small companies ([its terms](https://www.docker.com/legal/docker-subscription-service-agreement)).
 
-**In the browser**: tested in Chrome and Edge.
+**In the browser**: every feature is tested in Chrome and Edge. In Firefox and Safari only the basics are: setting up,
+signing in, storing and opening a file.
 
 ## Two kinds of storage
 

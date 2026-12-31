@@ -3,7 +3,7 @@
 # The one command of the README, step by step, for .github/workflows/install.yml:
 #
 #   ./e2e/one-command.sh install [options for get.sh]
-#   ./e2e/one-command.sh use [--safari]      e2e/one-command.mjs, in a browser
+#   ./e2e/one-command.sh use [--safari | --firefox]     e2e/one-command.mjs
 #   ./e2e/one-command.sh update              needs what "use" left behind
 #   ./e2e/one-command.sh uninstall           deletes that installation's data
 #
@@ -53,7 +53,7 @@ case "$step" in
 
   use)
     browser=''
-    if [ "$(uname -s)" = Linux ] && ! command -v google-chrome >/dev/null; then
+    if [ "$(uname -s)" = Linux ] && ! command -v google-chrome >/dev/null && [ $# = 0 ]; then
       npx -y playwright@latest install --with-deps chromium
       browser="$(find ~/.cache/ms-playwright -type f \( -name chrome -o -name chrome-linux \) | head -n 1)"
       # Ubuntu lets only known programs make the sandbox browsers use.
@@ -70,21 +70,24 @@ case "$step" in
     ;;
 
   update)
+    held='SELECT (SELECT count(*) FROM users), (SELECT count(*) FROM items), (SELECT count(*) FROM server_backups)'
     settings="$(there ${ROOT:+sudo} cat "$DIR/.env" | cksum)"
-    before="$(query 'SELECT (SELECT count(*) FROM users), (SELECT count(*) FROM items), (SELECT count(*) FROM server_backups)')"
+    if [ "${PUBLISHED:-false}" = true ]; then
+      # The same version again: nothing to do but to start it.
+      get | tee /dev/stderr | grep -q "is already in $DIR" || fail 'it did not see that this version is there'
+      # As if the last update had broken off: now it is an update, whatever the version says.
+      there ${ROOT:+sudo} touch "$DIR/.update-unfinished"
+    fi
+    before="$(query "$held")"
     [ "${before%%|*}" = 1 ] || fail "there should be one person, not: $before"
     there ${ROOT:+sudo} touch "$DIR/my-notes.txt" "$DIR/scripts/left-over.sh"
     get
     [ "$(there ${ROOT:+sudo} cat "$DIR/.env" | cksum)" = "$settings" ] || fail 'the settings were changed'
-    after="$(query 'SELECT (SELECT count(*) FROM users), (SELECT count(*) FROM items), (SELECT count(*) FROM server_backups)')"
-    if [ "${PUBLISHED:-false}" = true ]; then
-      # The same version again: nothing to do but to start it.
-      [ "$after" = "$before" ] || fail "before: $before, after: $after"
-    else
-      [ "${after%|*}" = "${before%|*}" ] && [ "${after##*|}" -gt "${before##*|}" ] || fail "expected the same people and files and one more backup; before: $before, after: $after"
-      ! there test -e "$DIR/scripts/left-over.sh" || fail "an old program file is still there"
-      pass 'a backup was made first, and old program files are gone'
-    fi
+    after="$(query "$held")"
+    [ "${after%|*}" = "${before%|*}" ] && [ "${after##*|}" -gt "${before##*|}" ] || fail "expected the same people and files and one more backup; before: $before, after: $after"
+    ! there test -e "$DIR/scripts/left-over.sh" || fail "an old program file is still there"
+    ! there test -e "$DIR/.update-unfinished" || fail 'the update thinks that it is not finished'
+    pass 'a backup was made first, and old program files are gone'
     there test -e "$DIR/my-notes.txt" || fail 'a file of the owner is gone'
     pass 'settings, people, files and own files are as before'
     ;;

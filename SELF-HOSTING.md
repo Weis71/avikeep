@@ -140,7 +140,10 @@ For yourself, or to try AVIkeep. It is at `http://localhost:8420`, and the port
 is open to this computer alone: other devices on your network can't reach it.
 What you send never leaves the computer, so there is no certificate and none is
 needed; browsers treat this address like HTTPS. Everybody who can sign in to this
-computer can open the page, but not your account.
+computer can open the page, but not your account. Browsers don't separate the
+programs behind one name, so another web program on this computer that you also
+open at `localhost` gets AVIkeep's sign-in cookie along with its own: open only
+ones you trust in the same browser.
 
 AVIkeep runs while Docker runs. `--http-port` takes another port. If you later
 want to use it from other devices, install it on a Linux machine in one of the
