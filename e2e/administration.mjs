@@ -139,7 +139,8 @@ async function accounts() {
   await o.clickInWindow(T('admin.do.reactivate'))
   await o.see(T('admin.reactivate.done', { name: dana.fullName }))
   await d.signIn(dana)
-  check('reactivated, she is back', await d.count('#rail-settings') === 1)
+  await d.shows('#rail-settings')
+  same('reactivated, she is back', [account(dana).status, account(dana).sessions], ['active', 1])
 
   // Somebody leaves, and a colleague takes over the files.
   await onPerson(o, emil, 'admin.do.delete')

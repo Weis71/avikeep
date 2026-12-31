@@ -119,6 +119,7 @@ async function sharing() {
   await b.go(`/workspace/${id}`)
   await b.shows(PAGE, 30_000)
   await b.see(`First-${TAG}`)
+  await b.see(T('workspace.share.viewOnly'))
   same('who may only read can’t type', await b.attr(PAGE, 'contenteditable'), 'false')
   same('and is told so', await b.has(T('workspace.share.viewOnly')), true)
 

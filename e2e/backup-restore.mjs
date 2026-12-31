@@ -156,6 +156,7 @@ async function restoring() {
 
   await openVault(u)
   await u.shows('[data-testid=vault-integrity][data-problem=rollback]')
+  await u.see(kept)
   check('the Vault opens with the same PIN, and says that it is older than before', await u.has(kept) && !(await u.has(lost)))
   await u.shot('vault-older')
   await u.tap('[data-testid=vault-integrity-accept]')
