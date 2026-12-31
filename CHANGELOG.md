@@ -32,3 +32,11 @@ The first version meant for others.
 ### Before you update
 
 Databases from test versions before 1.0 can't be upgraded. The server says so and doesn't touch them.
+
+Servers installed from a copy from before 31 December 2026: the user inside the container has another number
+now, and the files have to be given to it. Once, after building the new version and before `docker compose up -d`:
+
+```bash
+docker compose stop backend
+docker compose run --rm --no-deps --user root --entrypoint sh backend -c 'chown -R avikeep:avikeep /data/storage /data/backups'
+```

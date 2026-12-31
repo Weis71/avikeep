@@ -271,7 +271,7 @@ try {
   const words = `Nobody reads this on the disk ${TAG}`
   writeFileSync(join(SHOTS, `Contract-${TAG}.txt`), words)
   await u.go('/files')
-  await u.shows('#upload-btn')
+  await u.shows('#new-folder-btn') // the folder's page (Home has an upload button too)
   await u.files('[data-testid=upload-files]', [join(SHOTS, `Contract-${TAG}.txt`)])
   await u.shows(`[data-item]`, 40_000)
   await u.shot('uploaded')
