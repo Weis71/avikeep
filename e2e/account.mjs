@@ -136,7 +136,8 @@ async function email() {
   await u.shot('waiting')
   same('the address stays until the new one is confirmed', user(lena).email, lena.email)
   same('and still signs in', await tryPassword(lena.email, lena.password), 200)
-  const code = (() => { const log = backendLogSince(since); return log.slice(log.lastIndexOf(`To: ${next}`)).match(/\b\d{6}\b/)?.[0] ?? '' })()
+  const code = (() => { const log = backendLogSince(since); return log.slice(log.lastIndexOf(`To: ${next}`) + `To: ${next}`.length).match(/\b\d{6}\b/)?.[0] ?? '' })()
+  if (!code) throw new Error('the server\'s log has no code for the new address')
   const field = 'input[name=email-change-code]'
   await u.fill(field, code === '000000' ? '111111' : '000000')
   await u.submit(field)

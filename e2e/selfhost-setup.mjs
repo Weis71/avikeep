@@ -40,7 +40,7 @@ const ORIGIN = `https://${DOMAIN}:${HTTPS_PORT}`
 const RUN_DIR = join(ROOT, 'e2e/selfhost/.run')
 const ENV_REL = 'e2e/selfhost/.run/test.env'
 const ENV_FILE = join(ROOT, ENV_REL)
-const TAG = randomBytes(3).toString('hex')
+const TAG = `r${randomBytes(2).toString('hex')}x`
 const SHOTS = process.env.E2E_OUT ?? join(tmpdir(), 'avikeep-e2e', `selfhost-${TAG}`)
 // Chosen at install, as Docker sees them.
 const [FILES_DIR, BACKUP_DIR] = ['files', 'backups'].map((n) => join(tmpdir(), 'avikeep-e2e', `selfhost-${n}-${TAG}`).replaceAll('\\', '/'))

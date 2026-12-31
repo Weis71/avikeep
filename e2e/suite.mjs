@@ -163,7 +163,8 @@ const EXPECTED = /Failed to load resource|\b(400|401|403|404|409|413|423|429|503
 
 /** `foreign`: where another program's own messages come from, which are not ours to mend. */
 export function suite(name, { foreign } = {}) {
-  const TAG = randomBytes(3).toString('hex')
+  // With letters around it, so that it never looks like a code of digits.
+  const TAG = `r${randomBytes(2).toString('hex')}x`
   const started = new Date().toISOString()
   const SHOTS = process.env.E2E_OUT ?? join(tmpdir(), 'avikeep-e2e', `${name}-${TAG}`)
   mkdirSync(SHOTS, { recursive: true })
