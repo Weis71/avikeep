@@ -58,7 +58,8 @@ func newServer(t *testing.T) *server {
 	t.Helper()
 	needPrograms(t)
 	t.Parallel()
-	w := &server{T: t, ctx: context.Background(), d: dbtest.New(t), files: openPlace(t), place: t.TempDir(), now: time.Now().UTC().Truncate(time.Second)}
+	// Its clock starts at noon: what stays depends on the day, and some tests go on for hours.
+	w := &server{T: t, ctx: context.Background(), d: dbtest.New(t), files: openPlace(t), place: t.TempDir(), now: lastTurn(time.Now().UTC(), 12)}
 	w.blobs = blob.NewStore(w.files, w.d.Ring)
 	w.owner = dbtest.Owner(t, w.d)
 	w.s = w.service(w.d.Pool.Config().ConnString())
