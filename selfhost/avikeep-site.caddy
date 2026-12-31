@@ -1,5 +1,5 @@
 # What every HTTPS mode serves: the AVIkeep app, through the nginx container.
-# Imported by the three Caddyfiles in this folder (docker-compose.selfhost.yml
+# Imported by Caddyfile.letsencrypt, .local-ca and .behind-proxy in this folder (docker-compose.selfhost.yml
 # mounts it at /etc/caddy/avikeep-site.caddy).
 
 header {

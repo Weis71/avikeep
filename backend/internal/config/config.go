@@ -31,8 +31,12 @@ type Config struct {
 	// origin the browser loads the app from (scheme, host and port).
 	AppURL         string
 	FrontendOrigin string
-	// CookieSecure: cookies travel over HTTPS only. Required in production.
+	// CookieSecure: cookies travel over HTTPS only. Required in production,
+	// except for a server for this computer only.
 	CookieSecure bool
+	// HTTPSMode is how install.sh was told to reach people: letsencrypt,
+	// local-ca, behind-proxy or local; empty when set up in another way.
+	HTTPSMode string
 	// TrustedProxies are the peers whose X-Forwarded-For is believed
 	// (middleware.ConfigureClientIP). Empty: nobody's.
 	TrustedProxies []string
@@ -171,6 +175,12 @@ type AI struct {
 // Production reports whether this is a server for people.
 func (c *Config) Production() bool { return c.Env == "production" }
 
+// OnThisComputerOnly reports whether the server was installed for the computer
+// it runs on and nobody else (HTTPS mode "local"). Then it is opened at
+// http://localhost, which never leaves the computer; browsers treat it like
+// HTTPS. Every other plain address is still refused (production.go).
+func (c *Config) OnThisComputerOnly() bool { return c.HTTPSMode == "local" }
+
 // TurnstileWidget reports whether the sign-in page shows Cloudflare's check:
 // a site key to get a token with, and a secret to verify it with.
 func (c *Config) TurnstileWidget() bool { return c.CaptchaSecret != "" && c.CaptchaSiteKey != "" }
@@ -208,6 +218,7 @@ func Load() (*Config, error) {
 		AppURL:         strings.TrimRight(r.text("APP_URL", "http://localhost:8080"), "/"),
 		FrontendOrigin: strings.TrimRight(r.text("FRONTEND_ORIGIN", "http://localhost:5173"), "/"),
 		CookieSecure:   r.boolean("COOKIE_SECURE", false),
+		HTTPSMode:      r.text("AVIKEEP_HTTPS_MODE", ""),
 		TrustedProxies: proxies(r.text("TRUSTED_PROXIES", privateProxies)),
 
 		DBHost:     r.text("DB_HOST", "localhost"),

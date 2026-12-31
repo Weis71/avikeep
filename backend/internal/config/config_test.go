@@ -110,6 +110,33 @@ func TestProductionRefusesWhatProtectsNobody(t *testing.T) {
 	refuses(t, env, "SMTP_SECURITY")
 }
 
+// A server for this computer only is opened at http://localhost, and at
+// nothing else. The rest of what protects a server stays as it is.
+func TestOnThisComputerOnly(t *testing.T) {
+	local := func(change ...string) map[string]string {
+		env := production()
+		env["AVIKEEP_HTTPS_MODE"], env["COOKIE_SECURE"] = "local", "false"
+		env["APP_URL"], env["FRONTEND_ORIGIN"] = "http://localhost:8420", "http://localhost:8420"
+		for i := 0; i < len(change); i += 2 {
+			env[change[i]] = change[i+1]
+		}
+		return env
+	}
+	if c := accepts(t, local()); !c.Production() || !c.OnThisComputerOnly() || c.CookieSecure || c.WebAuthnRPID != "localhost" {
+		t.Fatalf("production %v, this computer only %v, secure cookies %v, passkeys for %q", c.Production(), c.OnThisComputerOnly(), c.CookieSecure, c.WebAuthnRPID)
+	}
+	refuses(t, local("FRONTEND_ORIGIN", "http://cloud.example.org"), "FRONTEND_ORIGIN")
+	refuses(t, local("FRONTEND_ORIGIN", "http://192.168.1.20:8420"), "FRONTEND_ORIGIN")
+	refuses(t, local("FRONTEND_ORIGIN", "https://cloud.example.org"), "FRONTEND_ORIGIN")
+	refuses(t, local("COOKIE_SECURE", "true"), "COOKIE_SECURE")
+	refuses(t, local("WEBAUTHN_RP_ID", "cloud.example.org"), "WEBAUTHN_RP_ID")
+	refuses(t, local("SERVER_KEYS", ""), "SERVER_KEYS")
+	refuses(t, local("DB_PASSWORD", "avikeep_secret"), "DB_PASSWORD")
+	// Without the mode, localhost and plain HTTP stay refused.
+	refuses(t, local("AVIKEEP_HTTPS_MODE", ""), "FRONTEND_ORIGIN")
+	refuses(t, local("AVIKEEP_HTTPS_MODE", "behind-proxy"), "COOKIE_SECURE")
+}
+
 // The files and their backups may share a bucket, but not a folder in it.
 func TestPlacesForBackups(t *testing.T) {
 	bucket := func(env map[string]string, s3, prefix string) {

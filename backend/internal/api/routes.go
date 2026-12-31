@@ -38,7 +38,7 @@ func (h *Handler) Routes() (*gin.Engine, error) {
 	if err := middleware.ConfigureClientIP(r, cfg.TrustedProxies); err != nil {
 		return nil, err
 	}
-	r.Use(middleware.Recovery(), middleware.Logger(), h.Requests.Middleware(), middleware.SecurityHeaders(cfg.Production()), middleware.LimitBodies())
+	r.Use(middleware.Recovery(), middleware.Logger(), h.Requests.Middleware(), middleware.SecurityHeaders(cfg.Production() && !cfg.OnThisComputerOnly()), middleware.LimitBodies())
 	r.NoRoute(h404)
 
 	// Limits count per person, and per address where nobody is signed in. What

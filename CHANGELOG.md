@@ -3,7 +3,7 @@
 What changes for people and for whoever runs a server. The newest version is on top. "Before you update" says
 when something has to be done by hand.
 
-## 1.0.0-beta.1 (not released yet)
+## 1.0.0-beta.1 (31 December 2026)
 
 The first version meant for others.
 
@@ -21,7 +21,8 @@ The first version meant for others.
 - Four roles, groups, rules for the whole company, opening somebody's files only with a reason and a notice to
   them, a signed audit log with an independent checker, alerts, maintenance, announcements.
 - Backups that run by themselves, are encrypted, checked, and can be restored with one command.
-- One installer, with HTTPS from Let's Encrypt, from its own authority, or behind a proxy.
+- One command installs it on Linux, macOS and Windows 11, and updates it after a backup. HTTPS from Let's Encrypt, from
+  its own authority, or behind a proxy; or for one computer only.
 
 ### Security
 

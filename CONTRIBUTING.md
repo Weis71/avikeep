@@ -20,6 +20,7 @@ After a change to the server: `docker compose build backend`, then `docker compo
 | `backend/` | The server: Go, with the database's tables in `backend/migrations/` |
 | `frontend/` | The web app: React and TypeScript |
 | `e2e/` | Tests that use the app like a person does ([how they work](e2e/README.md)) |
+| `get.sh`, `get.ps1` | The one command of the README, for Linux and macOS, and for Windows |
 | `scripts/`, `selfhost/` | The installer, the audit log's checker, and the HTTPS settings for real servers |
 | `docs/` | [How it is built](docs/architecture.md), [what it protects against](docs/threat-model.md), and the guides |
 

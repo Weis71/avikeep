@@ -32,6 +32,7 @@ After a change to the code run `up` again: it builds anew and keeps what is on t
 | `account` | `password` `phone` `email` | A forgotten password, a lost phone, a new email address |
 | `office` | `together` | Two people in the Office editor (the real ONLYOFFICE): what they write is saved while they go on, the editor can't reach the app, and the document becomes private again. Needs `up --office`: a download of about 5 GB once, and 2 GB more memory |
 | `backup-restore` | | A backup, and the server lost. **It replaces the tests' server** with a new one that gets the backup |
+| `one-command` | | An installation that is already there, made by `get.sh` or `get.ps1`: its first account, a file, a restart. `one-command.sh` also installs, updates and removes it, for `.github/workflows/install.yml`; never run that next to a server you need |
 | `selfhost-setup` | | A real installation with `scripts/install.sh`, HTTPS and all, on a server made only for this and removed afterwards. It needs no `up` |
 
 Each check prints a line with `PASS` or `FAIL`. A suite ends with 0 only if every check passed. The first line

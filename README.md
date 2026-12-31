@@ -1,13 +1,63 @@
-# AVIkeep
+<p align="center">
+  <img src="frontend/public/logo.svg" width="88" height="88" alt="">
+</p>
 
-A private cloud you run yourself, for a company, a team, a school or a family: files, team folders,
-documents, and a vault that not even the administrator can open. Free software, made as an alternative to
-Nextcloud.
+<h1 align="center">AVIkeep</h1>
 
-AVIkeep is made by [AVIRIC](https://aviric.com/).
+<p align="center">
+  A private cloud you run yourself: files, team folders, documents, and a vault<br>
+  that not even the administrator can open.
+</p>
 
-**This is a beta.** It is tested, but no outside expert has audited its security yet. Keep a second copy of
-anything you can't lose.
+<p align="center">
+  <a href="https://github.com/Weis71/avikeep/actions/workflows/checks.yml"><img src="https://github.com/Weis71/avikeep/actions/workflows/checks.yml/badge.svg?branch=main" alt="Checks"></a>
+  <a href="https://github.com/Weis71/avikeep/releases"><img src="https://img.shields.io/badge/version-1.0.0--beta.1-orange" alt="Version 1.0.0-beta.1"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue" alt="Licence: AGPL 3.0 or later"></a>
+</p>
+
+<p align="center">
+  Made by <a href="https://aviric.com/"><b>AVIRIC</b></a>. Free software, for a company, a team, a school or a family.
+</p>
+
+> **This is a beta.** It is tested, but no outside expert has audited its security yet, and it is new. Keep a
+> second copy of anything you can't lose. [What it doesn't do yet](#beta-what-to-expect)
+
+## Install
+
+One command. It looks for Docker and offers to install it, downloads AVIkeep and compares its checksum, makes the
+secrets, builds and starts the server, and shows the address where you create your account. It asks before it
+installs anything outside its own folder. The first time takes 5 to 15 minutes.
+
+**Linux and macOS**, in a terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Weis71/avikeep/main/get.sh | bash
+```
+
+**Windows 11**, in PowerShell (no administrator window needed):
+
+```powershell
+irm https://raw.githubusercontent.com/Weis71/avikeep/main/get.ps1 | iex
+```
+
+It asks who will use AVIkeep. Take the first answer, "only this computer", for yourself or to try it: nothing to
+prepare, and nobody else can reach it. For a server that others use, take a Linux machine and one of the other
+answers: they set up HTTPS for your own domain or your own network. On Windows there is only "this computer".
+
+You would rather read a script before you run it? [get.sh](get.sh) and [get.ps1](get.ps1) are short, and
+[SELF-HOSTING.md](SELF-HOSTING.md#install) also shows the way with `git clone`.
+
+### Where it runs
+
+| System | | Tested |
+|---|---|---|
+| Windows 11 | with Docker Desktop, for this computer only | Yes, with Windows 11 Pro: installing, updating, restoring, removing |
+
+All of them need a 64-bit processor, 3 GB of free disk space for the program, and about 3 GB of memory that Docker may
+use while it builds; running, it needs well under 1 GB. Docker Desktop, for Windows and macOS, is free for personal
+use, education and small companies ([its terms](https://www.docker.com/legal/docker-subscription-service-agreement)).
+
+**In the browser**: tested in Chrome and Edge.
 
 ## Two kinds of storage
 
@@ -44,40 +94,48 @@ or a phone.
 Three things stay off until you turn them on: an AI assistant (with a key of your own, or a model on your
 server), editing Office files together with ONLYOFFICE, and email.
 
-## Install it on a server
+## Look after it
 
-You need a Linux machine (x86-64 or ARM64) with Docker, a name for it, and about 3 GB of memory for the
-first installation.
+The program is in the folder `avikeep` of your home folder. In a terminal or PowerShell, in that folder:
 
-```bash
-git clone https://github.com/Weis71/avikeep.git
-cd avikeep
-./scripts/install.sh
-```
+| | |
+|---|---|
+| Stop, and start again | `docker compose stop` and `docker compose start` |
+| Update | the command you installed it with. It makes a backup first |
+| A backup, now | `docker compose exec backend ./avikeep backup` (a new one is made every night anyway) |
+| See what is wrong | `docker compose logs backend` |
 
-The installer asks a few questions, sets up HTTPS, and prints an address and a one-time code. With them you
-create the owner's account. Nobody can sign up by themselves: administrators add people.
+Three things decide whether you get your data back one day:
 
-- [SELF-HOSTING.md](SELF-HOSTING.md): the choices, backups, updates, and what to do when something is wrong.
-- [docs/administration.md](docs/administration.md): people, rules and the everyday work of an administrator.
+1. **Keep a copy of `.env`** from that folder in a password manager. It holds the server's key.
+2. **Write down the backup key** (Administration → Backups) and **keep the backups on another disk**.
+3. **Keep your recovery key**, which you see at your first sign-in. Nobody can make it again.
 
-## Try it on your computer
+In the guide:
+[configuration](SELF-HOSTING.md#settings) ·
+[HTTPS and your own domain](SELF-HOSTING.md#who-can-reach-it-the-four-modes) ·
+[backups](SELF-HOSTING.md#backups) ·
+[restoring](SELF-HOSTING.md#restoring) ·
+[updates](SELF-HOSTING.md#updates) ·
+[uninstalling](SELF-HOSTING.md#uninstalling) ·
+[when something is wrong](SELF-HOSTING.md#troubleshooting) ·
+[the work of an administrator](docs/administration.md)
 
-On Windows, Mac or Linux with Docker Desktop. Only this computer can open it, and its database password is
-the example from the template, so don't put real data in it.
+## Beta: what to expect
 
-```bash
-cp .env.example .env
-docker compose build backend
-docker compose build frontend
-docker compose up -d
-```
+- **No outside audit yet.** The code is tested and reviewed, not certified.
+- **The server delivers the web page.** Whoever controls the server could deliver a changed page that sends away what
+  people type. The encryption protects against a stolen disk, a leaked database and a curious administrator, not
+  against an operator who sets out to attack their own people. [docs/threat-model.md](docs/threat-model.md) says
+  exactly where it ends.
+- **Files in standard storage can be read by the server**, and by administrators with a reason and a trace. That is
+  how it is meant. What must stay secret belongs in the Vault.
+- **Things can still change** between beta versions. Read [CHANGELOG.md](CHANGELOG.md) before you update. Only the
+  latest version gets fixes.
+- **Not there yet:** ready-made images (your computer builds them), apps for phones and desktops with sync, inviting
+  people by email, calendar and contacts.
 
-Open <http://avikeep.localhost:8090> in Chrome, Edge or Firefox. The page asks for a one-time code: it is in
-the line "Setup code" of `docker compose logs backend`, and changes at every restart until the owner exists.
-`docker compose stop` stops the server and keeps your data.
-
-**Never run `docker compose down -v`.** The `-v` deletes the database, the files and the keys.
+Found a security problem? Please [report it privately](SECURITY.md), not as a public issue.
 
 ## Take part
 
@@ -93,6 +151,9 @@ Copyright © 2026 AVIRIC and the AVIkeep contributors.
 
 AVIkeep is free software under the [GNU AGPL, version 3 or later](LICENSE). You may use, change and share
 it. If you offer a changed version to others over a network, you must offer them its source code too.
+
+The names AVIkeep and AVIRIC and the logo belong to [AVIRIC](https://aviric.com/). The licence gives no rights to them
+as trademarks (its section 7e): please give a changed version that you pass on a name and a logo of its own.
 
 The software it is built on, with its licences, is listed in
 [frontend/public/licenses.txt](frontend/public/licenses.txt), which the app shows under Settings → About.

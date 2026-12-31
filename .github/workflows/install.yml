@@ -1,0 +1,172 @@
+# The one command of the README, on every system it is offered for: Docker's
+# installation, AVIkeep's, a person who uses it in a browser, an update, and
+# the removal. Started by hand, because it takes about 20 minutes.
+#
+# Not covered here, because GitHub's machines cannot do it: Docker Desktop
+# itself (Windows and macOS) and Docker on a Mac with Apple Silicon.
+name: Installation
+
+on:
+  workflow_dispatch:
+    inputs:
+      published:
+        description: Install the published release, exactly as in the README, instead of this checkout
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PUBLISHED: ${{ inputs.published }}
+
+jobs:
+  linux:
+    name: ${{ matrix.on }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: A machine without Docker
+        run: |
+          sudo systemctl stop docker docker.socket containerd || true
+          packages="$(dpkg-query -W -f '${Package}\n' | grep -E '^(docker|moby|containerd)' || true)"
+          [ -z "$packages" ] || sudo apt-get purge -y -q $packages
+          sudo rm -rf /var/lib/docker /var/lib/containerd /etc/docker /usr/libexec/docker /usr/local/lib/docker ~/.docker
+          for left in $(which -a docker docker-compose || true); do sudo rm -f "$left"; done
+          hash -r
+          if command -v docker; then echo 'Docker is still here'; exit 1; fi
+      - name: The command
+        run: ./e2e/one-command.sh install --install-docker
+      - name: Somebody uses it
+        run: ./e2e/one-command.sh use
+        env:
+          E2E_OUT: ${{ runner.temp }}/pictures
+      - name: The command again, as an update
+        run: ./e2e/one-command.sh update
+      - name: Uninstalling
+        run: ./e2e/one-command.sh uninstall
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: pictures-${{ matrix.on }}
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7
+
+  # Systems GitHub has no machines of: in a container that runs its own systemd
+  # and its own Docker, so the command finds what it would find on a computer.
+  other-linux:
+    name: ${{ matrix.system }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ['debian:12', 'debian:13', 'ubuntu:26.04', 'fedora:latest']
+    env:
+      BOX: box
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The system
+        run: |
+          case '${{ matrix.system }}' in
+            fedora*) packages='dnf install -y systemd curl tar gawk findutils procps-ng iproute' ;;
+            *)       packages='apt-get update && apt-get install -y --no-install-recommends systemd systemd-sysv dbus curl ca-certificates procps iproute2' ;;
+          esac
+          printf 'FROM %s\nRUN %s\nCMD ["/sbin/init"]\n' '${{ matrix.system }}' "$packages" | docker build -q -t "$BOX" -
+          sudo mkdir -p /srv/avikeep
+          docker run -d --name "$BOX" --privileged --cgroupns private --tmpfs /run --tmpfs /tmp:exec \
+            -v /var/lib/docker -v /var/lib/containerd -v /srv/avikeep:/srv/avikeep -v "$PWD:/checkout:ro" "$BOX"
+          until docker exec "$BOX" systemctl list-units >/dev/null 2>&1; do sleep 1; done
+          docker exec "$BOX" sh -c '. /etc/os-release; echo "$PRETTY_NAME"'
+      - name: The command
+        run: ./e2e/one-command.sh install --install-docker
+      - name: Somebody uses it
+        run: ./e2e/one-command.sh use
+        env:
+          E2E_OUT: ${{ runner.temp }}/pictures
+      - name: The command again, as an update
+        run: ./e2e/one-command.sh update
+      - name: Uninstalling
+        run: ./e2e/one-command.sh uninstall
+
+  mac:
+    name: macOS, Intel
+    runs-on: macos-15-intel
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Docker, from Colima (Docker Desktop does not run on GitHub's machines)
+        run: |
+          brew install colima docker docker-compose
+          mkdir -p ~/.docker
+          echo "{\"cliPluginsExtraDirs\": [\"$(brew --prefix)/lib/docker/cli-plugins\"]}" > ~/.docker/config.json
+          colima start --cpu 4 --memory 6
+      - name: The command
+        run: ./e2e/one-command.sh install
+      - name: Somebody uses it, in Chrome
+        run: ./e2e/one-command.sh use
+        env:
+          E2E_OUT: ${{ runner.temp }}/pictures
+      - name: The command again, as an update
+        run: ./e2e/one-command.sh update
+      - name: Uninstalling, and a new installation
+        run: ./e2e/one-command.sh uninstall && ./e2e/one-command.sh install
+      - name: Somebody uses it, in Safari
+        run: sudo safaridriver --enable && ./e2e/one-command.sh use --safari
+        env:
+          E2E_OUT: ${{ runner.temp }}/pictures/safari
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: pictures-mac
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7
+
+  # What can be tried without a running Docker: the command starts, and says
+  # what is missing in words, not with a stack of errors.
+  without-docker:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: macos-15, name: 'macOS, Apple Silicon, without Docker', shell: bash, say: 'install Docker Desktop' }
+          - { on: windows-2025, name: 'Windows PowerShell 5.1, wrong kind of Docker', shell: powershell, say: 'Switch to Linux containers' }
+          - { on: windows-2025, name: 'PowerShell 7, wrong kind of Docker', shell: pwsh, say: 'Switch to Linux containers' }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - if: matrix.shell == 'bash'
+        run: |
+          said="$(cat get.sh | bash -s -- --yes --https local 2>&1)" && { echo "$said"; echo 'it did not stop'; exit 1; }
+          echo "$said"; [[ "$said" == *'${{ matrix.say }}'* ]] && [ ! -e ~/avikeep ]
+      - if: matrix.shell != 'bash'
+        shell: pwsh
+        run: |
+          $env:AVIKEEP_YES = '1'
+          $said = (& ${{ matrix.shell }} -NoProfile -Command "Get-Content -Raw get.ps1 | iex; 'still here'" | Out-String)
+          $said
+          if (-not $said.Contains('${{ matrix.say }}') -or -not $said.Contains('still here') -or (Test-Path "$HOME\avikeep")) { exit 1 }

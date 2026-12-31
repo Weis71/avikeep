@@ -11,7 +11,7 @@ import (
 // Should an answer of the API ever be opened as a page, nothing in it may run
 // or load. Routes that hand out file content or the captcha frame replace the
 // policy with their own.
-func SecurityHeaders(production bool) gin.HandlerFunc {
+func SecurityHeaders(overHTTPS bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		h := c.Writer.Header()
 		h.Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
@@ -20,7 +20,7 @@ func SecurityHeaders(production bool) gin.HandlerFunc {
 		h.Set("Referrer-Policy", "no-referrer")
 		// Other websites cannot embed anything from here.
 		h.Set("Cross-Origin-Resource-Policy", "same-origin")
-		if production {
+		if overHTTPS {
 			// No includeSubDomains and no preload: what other hosts of the
 			// domain do is not this server's decision.
 			h.Set("Strict-Transport-Security", "max-age=63072000")

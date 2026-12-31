@@ -2,8 +2,9 @@
 
 ## Report a problem
 
-Please don't open a public issue for a security problem. On this repository's page choose **Security**,
-then **Report a vulnerability**. Only the maintainers can read it.
+Please don't open a public issue for a security problem. Use the private form instead: on this repository's
+page choose **Security**, then **Report a vulnerability**
+([directly](https://github.com/Weis71/avikeep/security/advisories/new)). Only the maintainers can read it.
 
 Tell us:
 

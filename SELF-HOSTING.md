@@ -1,13 +1,13 @@
 # Self-hosting AVIkeep
 
-Your own AVIkeep server: a private cloud for you and the people you add. One
-command installs it. You open a setup page, enter a one-time code, and create
-the owner's account. Nobody can sign up by themselves; administrators add
-people.
+Your own AVIkeep server: a private cloud for yourself on one computer, or for
+you and the people you add on a server. One command installs it. You open a
+setup page, enter a one-time code, and create the owner's account. Nobody can
+sign up by themselves; administrators add people.
 
 - [What you need](#what-you-need)
 - [Install](#install)
-- [HTTPS: the three modes](#https-the-three-modes)
+- [Who can reach it: the four modes](#who-can-reach-it-the-four-modes)
 - [The first sign-in](#the-first-sign-in)
 - [Your data](#your-data)
 - [The secrets](#the-secrets)
@@ -15,6 +15,7 @@ people.
 - [Restoring](#restoring)
 - [Watching the server](#watching-the-server)
 - [Updates](#updates)
+- [Uninstalling](#uninstalling)
 - [Everyday commands](#everyday-commands)
 - [Changing the server's key](#changing-the-servers-key)
 - [Settings](#settings)
@@ -28,45 +29,67 @@ What the encryption protects against, and what it does not:
 
 ## What you need
 
-- A Linux machine (x86-64 or ARM64): a small VPS, a home server, a NAS that
-  runs Docker. The running server needs well under 1 GB of memory, but
-  building its images needs about 3 GB, memory and swap together: the Go
-  compiler alone peaks at about 2.5 GB. With less, add swap first (the
-  installer stops and says so):
+- A computer with a 64-bit processor (x86-64 or ARM64). **For other people and
+  devices: a Linux machine** that stays on, such as a small VPS or a home
+  server. For yourself alone: your own computer with Linux, macOS or Windows 11
+  will do. [README.md](README.md#where-it-runs) says which systems were tested.
+- Memory: the running server needs well under 1 GB, but building its images
+  needs about 3 GB, memory and swap together: the Go compiler alone peaks at
+  about 2.5 GB. With less on Linux, add swap first (the installer stops and
+  says so):
 
   ```bash
   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
   sudo mkswap /swapfile && sudo swapon /swapfile
   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
   ```
-- Docker Engine with the Compose plugin (`docker compose version` must work).
-  Install it from https://docs.docker.com/engine/install/.
+
+  Docker Desktop has a memory setting of its own (Settings, Resources; on
+  Windows with WSL 2 it is
+  [WSL's](https://learn.microsoft.com/windows/wsl/wsl-config), usually half of
+  the computer's memory).
+- Docker with the Compose plugin (`docker compose version` must work). If it is
+  missing, the command below offers to install it: on Linux with
+  [Docker's own script](https://docs.docker.com/engine/install/), on Windows
+  Docker Desktop with winget, on macOS Docker Desktop with Homebrew.
 - Disk: about 3 GB for the images, plus room for your files.
-- A name for the server. Browsers only allow the encryption and passkeys
-  AVIkeep relies on over HTTPS, at a name, not an IP address:
+- For a server that other devices use, a name. Browsers only allow the
+  encryption and passkeys AVIkeep relies on over HTTPS, at a name, not an IP
+  address:
   - a domain you own pointing at the server (`cloud.example.org`), or
   - on a home or office network, a local name (`cloud.home.arpa`) that your
     router's DNS, or each device's hosts file, points at the server.
 
 ## Install
 
+Linux and macOS, in a terminal:
+
 ```bash
-git clone https://github.com/Weis71/avikeep.git
-cd avikeep
-./scripts/install.sh
+curl -fsSL https://raw.githubusercontent.com/Weis71/avikeep/main/get.sh | bash
 ```
 
-The installer:
+Windows 11, in PowerShell:
 
-1. checks Docker, that the ports are free, and that there is disk space and
-   memory for the build;
-2. asks how people will reach the server (the three modes below), its name,
-   and where to keep the files (`--files-dir`) and the backups
-   (`--backup-dir`): folders you choose, or Docker volumes. **Put the backups on
-   another disk than the files** if there is one;
-3. writes `.env` with new secrets, readable only by you;
-4. builds and starts the server (the first time takes several minutes);
-5. prints the setup link and a one-time code, for example:
+```powershell
+irm https://raw.githubusercontent.com/Weis71/avikeep/main/get.ps1 | iex
+```
+
+This:
+
+1. looks for Docker, and offers to install it if it is missing. Nothing outside
+   AVIkeep's own folder is installed without asking;
+2. downloads the release, compares its SHA-256 checksum, and unpacks it into the
+   folder `avikeep` of your home folder;
+3. checks that the ports are free, and that there is disk space and memory for
+   the build;
+4. asks how people will reach the server (the four modes below), its name, and
+   where to keep the files (`--files-dir`) and the backups (`--backup-dir`):
+   folders you choose, or Docker volumes. **Put the backups on another disk than
+   the files** if there is one. For this computer only, and on Windows, it asks
+   nothing;
+5. writes `.env` with new secrets, readable only by you;
+6. builds and starts the server (the first time takes several minutes);
+7. prints the setup link and a one-time code, for example:
 
 ```
     Create your account, the owner of this server:
@@ -77,24 +100,51 @@ The installer:
 ```
 
 Open the link, enter the code and create the owner's account. The code works
-until that account exists. It changes every time the server restarts; run
-`./scripts/install.sh` again to see the current one. Running the installer
-again never changes your secrets, and it neither rebuilds nor restarts a
-server that is running as configured: to move to a new version, see
-[Updates](#updates).
+until that account exists. It changes every time the server restarts; run the
+command again to see the current one. That never changes your secrets, and it
+neither rebuilds nor restarts a server that is up to date and running.
 
-For an install without questions (scripts, provisioning tools):
+If Docker needs `sudo` on your machine, the script uses it, and says so. Then put
+`sudo` in front of the `docker compose` commands in this guide too. It adds nobody
+to the `docker` group, because whoever is in it is as good as root.
+
+**Without questions** (scripts, provisioning tools):
 
 ```bash
-./scripts/install.sh --yes --https letsencrypt --domain cloud.example.org --email you@example.org
+curl -fsSL https://raw.githubusercontent.com/Weis71/avikeep/main/get.sh | bash -s -- \
+  --yes --install-docker --https letsencrypt --domain cloud.example.org --email you@example.org
 ```
 
-`./scripts/install.sh --help` lists every option.
+`--dir` chooses another folder; every other option goes on to
+`scripts/install.sh`, whose `--help` lists them. On Windows the options are
+variables, set before the command: `$env:AVIKEEP_DIR`, `$env:AVIKEEP_PORT`, and
+`$env:AVIKEEP_YES = '1'`.
 
-## HTTPS: the three modes
+**With git**, on Linux and macOS, if you want to read or change the code first, or
+follow it between releases:
 
-Caddy, in front of everything, handles HTTPS in one of three ways. It is the
-only part of the server with open ports.
+```bash
+git clone https://github.com/Weis71/avikeep.git
+cd avikeep
+./scripts/install.sh
+```
+
+## Who can reach it: the four modes
+
+Caddy, in front of everything, is the only part of the server with open ports.
+It works in one of four ways.
+
+### `local`: this computer only
+
+For yourself, or to try AVIkeep. It is at `http://localhost:8420`, and the port
+is open to this computer alone: other devices on your network can't reach it.
+What you send never leaves the computer, so there is no certificate and none is
+needed; browsers treat this address like HTTPS. Everybody who can sign in to this
+computer can open the page, but not your account.
+
+AVIkeep runs while Docker runs. `--http-port` takes another port. If you later
+want to use it from other devices, install it on a Linux machine in one of the
+modes below and [restore a backup](#restoring) there.
 
 ### `letsencrypt`: a public domain
 
@@ -216,12 +266,13 @@ you chose:
 
 On a standard Linux install the volumes are under `/var/lib/docker/volumes/`. A
 folder you chose belongs to the user the server runs as inside its container,
-number 100; only that user and root can open it, and `ls -l` may show another
-name for that number.
+number 10001; only that user and root can open it. On macOS and Windows everything
+is inside Docker's own virtual machine.
 
 The files are useless without the database, and both without `SERVER_KEYS`.
 
-**Never run `docker compose down -v`.** The `-v` deletes these volumes.
+**Never run `docker compose down -v`**, except to
+[uninstall](#uninstalling). The `-v` deletes these volumes.
 
 ## The secrets
 
@@ -257,8 +308,10 @@ What you have to do yourself:
    - choose a folder on another disk or a mounted network drive (`BACKUP_DIR`),
    - or a bucket at any S3 provider: `BACKUP_PROVIDER=s3` and the
      `BACKUP_S3_…` settings in `.env`,
-   - or copy the folder somewhere else yourself (`rclone`, `restic`, `rsync`).
-     What is in it is encrypted.
+   - or copy them somewhere else yourself, a folder with `rclone`, `restic` or
+     `rsync`, a Docker volume (as on Windows) with
+     `docker compose cp backend:/data/backups ./avikeep-backups`. What is in them
+     is encrypted.
 
 Whoever can read the place where the backups are, but has no key, sees how many
 there are, when they were made and how large they are.
@@ -279,23 +332,25 @@ that your backups, the backup key and your notes are complete.
 A backup goes into an **empty** server: a new one, or this one after its
 database is gone. Nothing that exists is ever overwritten.
 
-1. Install AVIkeep, but stop before you create an account:
+1. Install AVIkeep as above, but **don't create an account**. New `SERVER_KEYS`
+   are fine: the files get new keys.
+2. Stop the server, and give it the backups. If they are in a folder or a bucket,
+   set `BACKUP_DIR` (or the S3 settings) in `.env`. If you copied them out of a
+   volume, copy them back:
 
    ```bash
-   ./scripts/install.sh --no-start
+   docker compose stop backend
+   docker compose cp ./avikeep-backups/. backend:/data/backups
+   docker compose run --rm --no-deps --user root --entrypoint chown backend -R avikeep:avikeep /data/backups
    ```
-
-   On a new machine, set `BACKUP_DIR` (or the S3 settings) in `.env` to where the
-   backups are. New `SERVER_KEYS` are fine: the files get new keys.
-2. Start only the database, and restore. The command asks for the backup key:
+3. Restore. The command asks for the backup key:
 
    ```bash
-   docker compose up -d postgres
    docker compose run --rm backend ./avikeep backups
    docker compose run --rm backend ./avikeep restore          # the newest
    docker compose run --rm backend ./avikeep restore <name>   # or this one
    ```
-3. Start the rest: `./scripts/install.sh`. Everybody signs in as before.
+4. Start it: `docker compose up -d`. Everybody signs in as before.
 
 After a restore, the Vault and confidential spaces say that their contents are
 **older than before**. That is true, and it is the same warning that would show
@@ -318,19 +373,49 @@ The key can also come from the environment (`BACKUP_KEY`) or a file
 
 ## Updates
 
+Run the command you installed it with once more. If there is a newer version, it
+asks, makes a backup, replaces the program's files, builds and starts it. Your
+settings, your data and files of your own in the folder stay. If the backup or the
+build fails, the old version goes on running. Read [CHANGELOG.md](CHANGELOG.md)
+first; the server brings the database up to date itself when it starts, and there
+is no way back to the older version except through that backup.
+
+If you chose another folder, say so again (`--dir`, or `$env:AVIKEEP_DIR`).
+
+**Once a month, also without a new version**, fetch the latest base images with
+their security fixes. With a `git clone`, this is the update as well:
+
 ```bash
 cd /path/to/avikeep
 docker compose exec backend ./avikeep backup
-git pull
+git pull        # only with a git clone
 for s in backend frontend caddy; do docker compose build --pull "$s"; done
 docker compose up -d
 ```
 
-One image at a time: built together, their memory needs add up (see "What you
-need"). `--pull` also fetches the latest base images, with their security
-fixes: do this once a month even without a new version. The server brings the
-database up to date itself when it starts. Read [CHANGELOG.md](CHANGELOG.md)
-first.
+In PowerShell, the third line is
+`foreach ($s in 'backend','frontend','caddy') { docker compose build --pull $s }`.
+One image at a time: built together, their memory needs add up.
+
+## Uninstalling
+
+In AVIkeep's folder. The first command removes the program and **keeps your data**;
+installing again with the same `.env` brings everything back:
+
+```bash
+docker compose down --rmi local
+```
+
+This one **deletes everything for good**: accounts, files, the Vault, and the
+backups, if they are in a Docker volume. Nobody can bring it back.
+
+```bash
+docker compose down -v --rmi local
+```
+
+Then delete the folder `avikeep`, and the folders for files and backups if you chose
+some. Docker itself stays: remove it like any other program if you don't need it
+any more.
 
 ## Everyday commands
 
@@ -343,7 +428,8 @@ From the folder you installed in:
 | `docker compose logs -f caddy` | HTTPS and certificates |
 | `docker compose restart backend` | restart the server |
 | `docker compose down` | stop everything (the volumes stay) |
-| `./scripts/install.sh` | start again, and show the setup code if setup is not done |
+| `docker compose up -d` | start again |
+| the command you installed it with | the same, and shows the setup code if setup is not done |
 
 The server's own commands: `docker compose exec backend ./avikeep <command>`
 
@@ -387,7 +473,7 @@ might change:
 
 | Setting | |
 |---|---|
-| `AVIKEEP_HTTPS_MODE` | `letsencrypt`, `local-ca` or `behind-proxy` |
+| `AVIKEEP_HTTPS_MODE` | `local`, `letsencrypt`, `local-ca` or `behind-proxy` |
 | `AVIKEEP_DOMAIN` | the server's name. Changing it means changing `APP_URL`, `FRONTEND_ORIGIN`, `WEBAUTHN_RP_ID` and `WEBAUTHN_RP_ORIGINS` too, and passkeys made under the old name stop working |
 | `AVIKEEP_HTTP_PORT`, `AVIKEEP_HTTPS_PORT` | the published ports; a non-standard HTTPS port must also appear in `APP_URL`, `FRONTEND_ORIGIN` and `WEBAUTHN_RP_ORIGINS` |
 | `AVIKEEP_BIND` | the address the ports are published on (`0.0.0.0`: all) |
@@ -458,6 +544,8 @@ Off unless you turn them on in `.env`, then `docker compose up -d`:
 - **IPv6 visitors:** unless Docker's IPv6 support is turned on, connections over
   IPv6 all seem to come from one internal address, so they share one sign-in lock
   and rate limit. IPv4 is not affected.
+- **On a computer that sleeps or is switched off**, automatic backups are late:
+  they run when it is on again.
 - **Not there yet:** ready-made images, inviting people by email, apps with sync,
   calendar and contacts.
 
@@ -465,6 +553,14 @@ Off unless you turn them on in `.env`, then `docker compose up -d`:
 
 - **The installer says a port is in use.** Another web server is running.
   Stop it, or use `behind-proxy` with that server in front.
+- **"The data of an earlier installation is still here."** The folder with `.env` is
+  gone, but the Docker volumes are not. Put `.env` back, or see
+  [Uninstalling](#uninstalling).
+- **Windows: "Docker Desktop is set to Windows containers".** Right-click its icon
+  near the clock, and choose "Switch to Linux containers".
+- **Windows: Docker Desktop does not start.** It needs WSL 2 and virtualization
+  switched on in the computer's firmware:
+  [Docker's list](https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/topics/).
 - **"Pool overlaps with other one on this address space."** Another Docker
   network uses `172.31.240.0/24`. Set another private range in
   `AVIKEEP_SUBNET`, then `docker compose up -d`.

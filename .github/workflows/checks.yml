@@ -67,7 +67,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: bash -n scripts/*.sh
+      - run: for script in get.sh scripts/*.sh e2e/*.sh; do bash -n "$script"; done
+      - name: One version everywhere
+        run: |
+          version="$(cat backend/VERSION)"
+          grep -qF "\"version\": \"$version\"," frontend/package.json
+          grep -qF "VERSION='$version'" get.sh
+          grep -qF "\$Version = '$version'" get.ps1
+          grep -qF "## $version " CHANGELOG.md
       - name: The installer writes settings that both compose files accept
         run: |
           ./scripts/install.sh --yes --no-start --https letsencrypt --domain cloud.example.org --email admin@example.org

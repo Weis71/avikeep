@@ -1,0 +1,23 @@
+# HTTPS mode "local": AVIkeep for the computer it runs on, and nobody else.
+#
+# Opened at http://localhost:<port>. The port is published on 127.0.0.1 only,
+# so what is sent never leaves the computer, and browsers treat the address
+# like HTTPS (their encryption API and passkeys work). There is no certificate
+# and none is needed. The server refuses every other plain address
+# (backend/internal/config/production.go).
+#
+# Set by the installer in .env: AVIKEEP_BIND=127.0.0.1, AVIKEEP_HTTP_PORT.
+
+{
+	auto_https off
+	import /etc/caddy/global.d/*.caddy
+}
+
+:80 {
+	# Says less about the software behind the server.
+	header -Server
+	reverse_proxy frontend:80 {
+		# The address that connected; one the visitor typed counts for nothing.
+		header_up X-Real-IP {client_ip}
+	}
+}

@@ -4,11 +4,13 @@
 #
 #   ./scripts/install.sh
 #
-# It checks Docker, the ports and the disk, asks for the server's name and how
+# It checks Docker, the ports and the disk, asks who will use the server and how
 # it gets HTTPS, writes .env with fresh secrets (readable by you only), builds
 # and starts the stack (docker-compose.selfhost.yml), and prints the link and
 # the one-time code of the setup page, where you create the first account: the
 # owner's. Nobody else can sign up; owners and administrators add people.
+#
+# get.sh, in the folder above, downloads AVIkeep and then runs this file.
 #
 # Running it again never replaces the secrets and builds only missing images
 # (updates: SELF-HOSTING.md). It starts the stack if it is not running, and
@@ -16,9 +18,12 @@
 #
 # Options, for installs without questions (otherwise it asks):
 #   --domain NAME       the name people will use, e.g. cloud.example.org
-#   --https MODE        letsencrypt | local-ca | behind-proxy (SELF-HOSTING.md)
+#   --https MODE        local | letsencrypt | local-ca | behind-proxy
+#                       (SELF-HOSTING.md); local: only this computer can open
+#                       it, at http://localhost, without a name or certificate
 #   --email ADDRESS     your contact at Let's Encrypt (letsencrypt only)
-#   --http-port N       published HTTP port (default 80; 8080 behind a proxy)
+#   --http-port N       published HTTP port (default 80; 8080 behind a proxy;
+#                       8420 for this computer only)
 #   --https-port N      published HTTPS port (default 443)
 #   --bind ADDRESS      address to publish the ports on (default 0.0.0.0)
 #   --files-dir PATH    a folder for the files, e.g. on a big disk
@@ -39,7 +44,8 @@ die()  { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 ok()   { printf '\033[32m  ok\033[0m    %s\n' "$*"; }
 note() { printf '\033[33m  note\033[0m  %s\n' "$*"; }
 say()  { printf '%s\n' "$*"; }
-usage() { sed -n '3,31p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+MAC=0; [ "$(uname -s)" != Darwin ] || MAC=1
+usage() { sed -n '3,36p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 DOMAIN='' MODE='' EMAIL='' HTTP_PORT='' HTTPS_PORT='' BIND='' FILES_DIR='' BACKUP_DIR='' ENV_FILE='' START=1 ASK=1
 while [ $# -gt 0 ]; do
@@ -138,7 +144,10 @@ say
 
 command -v docker >/dev/null 2>&1 || die "Docker is not installed. Install Docker Engine (https://docs.docker.com/engine/install/), then run this again."
 docker compose version >/dev/null 2>&1 || die "the Docker Compose plugin is missing ('docker compose'). Install docker-compose-plugin, then run this again."
-docker info >/dev/null 2>&1 || die "Docker is installed but not reachable. Start it, or add your user to the docker group (then sign out and back in), or run this with sudo."
+if ! docker info >/dev/null 2>&1; then
+  [ "$MAC" = 0 ] || die "Docker is installed but not running. Open Docker Desktop, wait until it says that it is running, then run this again."
+  die "Docker is installed but not reachable. Start it (sudo systemctl start docker), or run this with sudo."
+fi
 ok "Docker $(docker version --format '{{.Server.Version}}' 2>/dev/null || echo '?'), Compose $(docker compose version --short 2>/dev/null || echo '?')"
 
 # ── Settings: reuse, or make new ─────────────────────────────────────────────
@@ -161,20 +170,30 @@ else
   FRESH=1
   if [ -z "$MODE" ]; then
     if [ "$ASK" = 1 ]; then
-      say 'How will people reach this server?'
-      say '  1) A public domain name that points at this server.'
-      say '     HTTPS from Let'"'"'s Encrypt; ports 80 and 443 must be open to the internet.'
-      say '  2) A home or office network, no public domain.'
-      say '     HTTPS from this server'"'"'s own certificate authority, installed once on each device.'
-      say '  3) Behind a reverse proxy I already run, which does HTTPS.'
-      ask choice 'Choose 1, 2 or 3' 1
-      case "$choice" in 1) MODE=letsencrypt ;; 2) MODE=local-ca ;; 3) MODE=behind-proxy ;; *) die "please answer 1, 2 or 3" ;; esac
+      say 'Who will use AVIkeep, and from where?'
+      say '  1) Only this computer: for yourself, or to try it.'
+      say '     Nothing to prepare, and nobody else can reach it.'
+      say '  2) Other people and devices, over the internet, with a domain name of mine'
+      say '     that points at this server. HTTPS from Let'"'"'s Encrypt; ports 80 and 443'
+      say '     must be open to the internet.'
+      say '  3) Other devices in my home or office network, without a public domain.'
+      say '     HTTPS from this server'"'"'s own certificate authority, installed once on'
+      say '     each device.'
+      say '  4) Other people and devices, behind a reverse proxy I already run, which'
+      say '     does HTTPS.'
+      ask choice 'Choose 1, 2, 3 or 4' 1
+      case "$choice" in 1) MODE=local ;; 2) MODE=letsencrypt ;; 3) MODE=local-ca ;; 4) MODE=behind-proxy ;; *) die "please answer 1, 2, 3 or 4" ;; esac
     else
-      die "--https is required (letsencrypt, local-ca or behind-proxy)"
+      die "--https is required (local, letsencrypt, local-ca or behind-proxy)"
     fi
   fi
-  case "$MODE" in letsencrypt|local-ca|behind-proxy) ;; *) die "--https must be letsencrypt, local-ca or behind-proxy, not '$MODE'" ;; esac
+  case "$MODE" in local|letsencrypt|local-ca|behind-proxy) ;; *) die "--https must be local, letsencrypt, local-ca or behind-proxy, not '$MODE'" ;; esac
 
+  if [ "$MODE" = local ]; then
+    [ -z "$DOMAIN" ] || [ "$DOMAIN" = localhost ] || die "--https local is for this computer only, at http://localhost. For the name '$DOMAIN' choose another mode"
+    [ -z "$BIND" ] || [ "$BIND" = 127.0.0.1 ] || die "--https local is for this computer only: it is not published on '$BIND'"
+    DOMAIN=localhost BIND=127.0.0.1 HTTP_PORT="${HTTP_PORT:-8420}"
+  fi
   if [ -z "$DOMAIN" ]; then
     [ "$ASK" = 1 ] || die "--domain is required"
     case "$MODE" in
@@ -191,10 +210,11 @@ else
   fi
   HTTPS_PORT="${HTTPS_PORT:-443}"
   BIND="${BIND:-0.0.0.0}"
-  if [ -z "$FILES_DIR" ] && [ "$ASK" = 1 ]; then
+  # For one computer, Docker volumes will do; --files-dir and --backup-dir work there too.
+  if [ -z "$FILES_DIR" ] && [ "$ASK" = 1 ] && [ "$MODE" != local ]; then
     ask FILES_DIR 'Folder for the files, for example on a big disk (Enter: a Docker volume)'
   fi
-  if [ -z "$BACKUP_DIR" ] && [ "$ASK" = 1 ]; then
+  if [ -z "$BACKUP_DIR" ] && [ "$ASK" = 1 ] && [ "$MODE" != local ]; then
     ask BACKUP_DIR 'Folder for the backups, best on another disk (Enter: a Docker volume on this disk)'
   fi
   plain_folder FILES_DIR files
@@ -212,7 +232,8 @@ DOMAIN="$(printf '%s' "$DOMAIN" | tr 'A-Z' 'a-z')"
 case "$DOMAIN" in
   '') die "the server needs a name" ;;
   *://*|*/*|*:*) die "'$DOMAIN': give the name alone, without https:// or a port or a path" ;;
-  localhost|*.localhost) die "'$DOMAIN': a server for other devices needs a real name, not localhost" ;;
+  localhost) [ "$MODE" = local ] || die "'$DOMAIN': a server for other devices needs a real name, not localhost" ;;
+  *.localhost) die "'$DOMAIN': a server for other devices needs a real name, not localhost" ;;
   *[!a-z0-9.-]*) die "'$DOMAIN' is not a valid host name" ;;
   *.*) ;;
   *) die "'$DOMAIN' needs a dot (for example cloud.home.arpa): browsers refuse cookies and passkeys for single-word names" ;;
@@ -238,7 +259,9 @@ fi
 # The public address of the app. Behind your own proxy it is the proxy's
 # (standard port); otherwise Caddy's HTTPS port.
 ORIGIN="https://$DOMAIN"
-if [ "$MODE" != behind-proxy ] && [ "$HTTPS_PORT" != 443 ]; then ORIGIN="https://$DOMAIN:$HTTPS_PORT"; fi
+COOKIE_SECURE=true
+if [ "$MODE" = local ]; then ORIGIN="http://localhost:$HTTP_PORT" COOKIE_SECURE=false
+elif [ "$MODE" != behind-proxy ] && [ "$HTTPS_PORT" != 443 ]; then ORIGIN="https://$DOMAIN:$HTTPS_PORT"; fi
 
 # ── Write the settings ───────────────────────────────────────────────────────
 if [ "$FRESH" = 1 ]; then
@@ -254,94 +277,34 @@ if [ "$FRESH" = 1 ]; then
   [ "${#DB_PASSWORD}" -ge 42 ] && [ "${#SERVER_KEY}" -ge 55 ] || die "could not generate the secrets"
 
   COMPOSE_FILES='docker-compose.selfhost.yml'
-  [ "$MODE" = behind-proxy ] || COMPOSE_FILES="$COMPOSE_FILES:selfhost/compose.https.yml"
+  case "$MODE" in local|behind-proxy) HAS_HTTPS=0 ;; *) HAS_HTTPS=1 ;; esac
+  [ "$HAS_HTTPS" = 0 ] || COMPOSE_FILES="$COMPOSE_FILES:selfhost/compose.https.yml"
   EXTRA=''
   [ "$ENV_FILE" = "$ROOT/.env" ] || EXTRA="AVIKEEP_ENV_FILE=$(compose_env_path)"
 
   umask 077
-  cat > "$ENV_FILE" <<EOF
-$MARKER
-# Written by scripts/install.sh on $(date -u +%Y-%m-%dT%H:%M:%SZ).
-# The settings and secrets of this AVIkeep server. Readable by you only; keep
-# it that way. Keep a copy somewhere safe, off this server: see "The secrets"
-# in SELF-HOSTING.md. Running install.sh again never replaces this file.
-
-# How a plain \`docker compose\` in this folder finds the stack.
-COMPOSE_FILE=$COMPOSE_FILES
-COMPOSE_PATH_SEPARATOR=:
-$EXTRA
-
-# ── The server ───────────────────────────────────────────────────────────────
-# letsencrypt | local-ca | behind-proxy (SELF-HOSTING.md, "HTTPS").
-AVIKEEP_HTTPS_MODE=$MODE
-AVIKEEP_DOMAIN=$DOMAIN
-ACME_EMAIL=$EMAIL
-AVIKEEP_HTTP_PORT=$HTTP_PORT
-AVIKEEP_HTTPS_PORT=$HTTPS_PORT
-AVIKEEP_BIND=$BIND
-# Behind your own proxy: the addresses it connects from, if not on a private
-# network (space-separated). Its X-Forwarded-For is believed from these only.
-# AVIKEEP_PROXY_RANGES=203.0.113.7/32
-# The stack's internal network. Change only if Docker reports an overlap.
-AVIKEEP_SUBNET=172.31.240.0/24
-
-# Where the app lives. Changing the domain later means changing these too, and
-# passkeys registered under the old name stop working.
-APP_URL=$ORIGIN
-FRONTEND_ORIGIN=$ORIGIN
-WEBAUTHN_RP_ID=$DOMAIN
-WEBAUTHN_RP_DISPLAY_NAME=AVIkeep
-WEBAUTHN_RP_ORIGINS=$ORIGIN
-COOKIE_SECURE=true
-
-# ── Database (no published port) ─────────────────────────────────────────────
-DB_USER=avikeep
-DB_NAME=avikeep
-DB_PASSWORD=$DB_PASSWORD
-DB_SSLMODE=disable
-
-# ── The server's key ─────────────────────────────────────────────────────────
-# Encrypts the files on the disk, the two-factor secrets and the backups' key,
-# and seals the audit log. WITHOUT IT NOBODY CAN READ THE FILES AGAIN: keep a
-# copy off this server. To change it: "Changing the server's key" in
-# SELF-HOSTING.md.
-SERVER_KEYS=$SERVER_KEY
-
-# ── Files ────────────────────────────────────────────────────────────────────
-# On this machine's disk (SELF-HOSTING.md, "Your data"): in this folder, or,
-# left empty, in the Docker volume "storage". Moving them later means moving
-# the folder's contents too.
-STORAGE_PROVIDER=local
-AVIKEEP_FILES_DIR=$FILES_DIR
-
-# ── Backups ──────────────────────────────────────────────────────────────────
-# When and how many: in the app, Administration, Backups. Here only the place:
-# this folder, or, left empty, the Docker volume "backups", which does not
-# survive this disk.
-BACKUP_PROVIDER=local
-BACKUP_DIR=$BACKUP_DIR
-
-# ── Optional, off until you set them (.env.example lists every setting) ──────
-# Mail: without a mail server nothing is sent, and an administrator hands out
-# first passwords and resets by hand.
-MAIL_FROM_ADDRESS=
-SMTP_HOST=
-SMTP_PORT=587
-SMTP_USERNAME=
-SMTP_PASSWORD=
-# starttls (587) or tls (465).
-SMTP_SECURITY=starttls
-# Editing Office files together (ONLYOFFICE): set 32 random bytes here
-# (openssl rand -base64 32) and add "onlyoffice" to COMPOSE_PROFILES.
-ONLYOFFICE_JWT_SECRET=
-# An AI model on this server: add "ai" to COMPOSE_PROFILES, uncomment both
-# lines and fetch the model (docker-compose.selfhost.yml).
-# OLLAMA_BASE_URL=http://avikeep-ollama:11434
-# AI_LOCAL_MODELS=qwen2.5:3b-instruct-q4_K_M
-# Optional services to run: onlyoffice, ai (comma-separated).
-COMPOSE_PROFILES=
-EOF
+  # selfhost/settings.template, with the answers in it: a line NAME=@ANSWER@
+  # gets the value of $ANSWER. get.ps1 fills in the same file on Windows.
+  {
+    printf '%s\n# Written by the installer on %s.\n' "$MARKER" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in
+        '@EXTRA@') [ -z "$EXTRA" ] || printf '%s\n' "$EXTRA" ;;
+        [A-Z]*'=@'*'@') answer="${line#*=@}"; answer="${answer%@}"; printf '%s=%s\n' "${line%%=*}" "${!answer}" ;;
+        *) printf '%s\n' "$line" ;;
+      esac
+    done < "$ROOT/selfhost/settings.template"
+  } > "$ENV_FILE"
   chmod 600 "$ENV_FILE"
+  # A database keeps the password it was made with. With new secrets this one
+  # could never be opened, and the message would not say why.
+  project="$(dc config 2>/dev/null | sed -n '1s/^name: //p')"
+  if [ -n "$project" ] && docker volume inspect "${project}_postgres_data" >/dev/null 2>&1; then
+    rm -f "$ENV_FILE"
+    die "the data of an earlier installation is still here (Docker volume ${project}_postgres_data), but not its settings.
+  To go on with it, put its .env back into $ROOT and run this again.
+  To start afresh, delete the old data for good first: SELF-HOSTING.md, \"Uninstalling\"."
+  fi
   ok "settings written to $ENV_FILE with fresh secrets (readable by you only)"
 fi
 
@@ -359,7 +322,7 @@ port_busy() { # something already listens on TCP port $1 of this machine
   else (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; fi
 }
 if ! printf '%s\n' "$running" | grep -qx caddy; then
-  ports="$HTTP_PORT"; [ "$MODE" = behind-proxy ] || ports="$ports $HTTPS_PORT"
+  ports="$HTTP_PORT"; case "$MODE" in local|behind-proxy) ;; *) ports="$ports $HTTPS_PORT" ;; esac
   for p in $ports; do
     port_busy "$p" && die "port $p is already in use on this machine (another web server?). Stop it, or choose other ports in $ENV_FILE"
   done
@@ -394,7 +357,10 @@ if [ -n "$missing" ]; then
   fi
   mem_mb=$(( mem_b / 1048576 + swap_kb / 1024 ))
   if [ "$mem_b" -gt 0 ]; then
-    [ "$mem_mb" -ge 2800 ] || die "Docker has $((mem_b / 1048576)) MB of memory and $((swap_kb / 1024)) MB of swap; building the images needs about 3 GB of both together. Add swap (SELF-HOSTING.md, \"What you need\"), then run this again"
+    if [ "$mem_mb" -lt 2800 ]; then
+      [ "$MAC" = 0 ] || die "Docker may use only $((mem_b / 1048576)) MB of memory; building the images needs about 3 GB. Give it more (Docker Desktop: Settings, Resources; Colima: colima stop, then colima start --memory 4), then run this again"
+      die "Docker has $((mem_b / 1048576)) MB of memory and $((swap_kb / 1024)) MB of swap; building the images needs about 3 GB of both together. Add swap (SELF-HOSTING.md, \"What you need\"), then run this again"
+    fi
     ok "$mem_mb MB of memory and swap for the build"
   fi
 fi
@@ -496,5 +462,6 @@ say '(Administration, Backups). Updates and restoring: SELF-HOSTING.md.'
 case "$MODE" in
   letsencrypt)  say "Ports $HTTP_PORT and $HTTPS_PORT must be open to the internet for the certificate." ;;
   behind-proxy) say "Point your proxy at port $HTTP_PORT of this machine (https://$DOMAIN in front)." ;;
+  local)        say "Only this computer can open $ORIGIN, and only while Docker is running." ;;
 esac
 say

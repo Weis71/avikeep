@@ -1,0 +1,78 @@
+# The settings and secrets of this AVIkeep server. Readable by you only; keep
+# it that way. Keep a copy somewhere safe, off this server: see "The secrets"
+# in SELF-HOSTING.md. Installing again never replaces this file.
+
+# How a plain `docker compose` in this folder finds the stack.
+COMPOSE_FILE=@COMPOSE_FILES@
+COMPOSE_PATH_SEPARATOR=:
+@EXTRA@
+
+# ── The server ───────────────────────────────────────────────────────────────
+# local | letsencrypt | local-ca | behind-proxy (SELF-HOSTING.md, "HTTPS").
+AVIKEEP_HTTPS_MODE=@MODE@
+AVIKEEP_DOMAIN=@DOMAIN@
+ACME_EMAIL=@EMAIL@
+AVIKEEP_HTTP_PORT=@HTTP_PORT@
+AVIKEEP_HTTPS_PORT=@HTTPS_PORT@
+AVIKEEP_BIND=@BIND@
+# Behind your own proxy: the addresses it connects from, if not on a private
+# network (space-separated). Its X-Forwarded-For is believed from these only.
+# AVIKEEP_PROXY_RANGES=203.0.113.7/32
+# The stack's internal network. Change only if Docker reports an overlap.
+AVIKEEP_SUBNET=172.31.240.0/24
+
+# Where the app lives. Changing the domain later means changing these too, and
+# passkeys registered under the old name stop working.
+APP_URL=@ORIGIN@
+FRONTEND_ORIGIN=@ORIGIN@
+WEBAUTHN_RP_ID=@DOMAIN@
+WEBAUTHN_RP_DISPLAY_NAME=AVIkeep
+WEBAUTHN_RP_ORIGINS=@ORIGIN@
+COOKIE_SECURE=@COOKIE_SECURE@
+
+# ── Database (no published port) ─────────────────────────────────────────────
+DB_USER=avikeep
+DB_NAME=avikeep
+DB_PASSWORD=@DB_PASSWORD@
+DB_SSLMODE=disable
+
+# ── The server's key ─────────────────────────────────────────────────────────
+# Encrypts the files on the disk, the two-factor secrets and the backups' key,
+# and seals the audit log. WITHOUT IT NOBODY CAN READ THE FILES AGAIN: keep a
+# copy off this server. To change it: "Changing the server's key" in
+# SELF-HOSTING.md.
+SERVER_KEYS=@SERVER_KEY@
+
+# ── Files ────────────────────────────────────────────────────────────────────
+# On this machine's disk (SELF-HOSTING.md, "Your data"): in this folder, or,
+# left empty, in the Docker volume "storage". Moving them later means moving
+# the folder's contents too.
+STORAGE_PROVIDER=local
+AVIKEEP_FILES_DIR=@FILES_DIR@
+
+# ── Backups ──────────────────────────────────────────────────────────────────
+# When and how many: in the app, Administration, Backups. Here only the place:
+# this folder, or, left empty, the Docker volume "backups", which does not
+# survive this disk.
+BACKUP_PROVIDER=local
+BACKUP_DIR=@BACKUP_DIR@
+
+# ── Optional, off until you set them (.env.example lists every setting) ──────
+# Mail: without a mail server nothing is sent, and an administrator hands out
+# first passwords and resets by hand.
+MAIL_FROM_ADDRESS=
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USERNAME=
+SMTP_PASSWORD=
+# starttls (587) or tls (465).
+SMTP_SECURITY=starttls
+# Editing Office files together (ONLYOFFICE): set 32 random bytes here
+# (openssl rand -base64 32) and add "onlyoffice" to COMPOSE_PROFILES.
+ONLYOFFICE_JWT_SECRET=
+# An AI model on this server: add "ai" to COMPOSE_PROFILES, uncomment both
+# lines and fetch the model (docker-compose.selfhost.yml).
+# OLLAMA_BASE_URL=http://avikeep-ollama:11434
+# AI_LOCAL_MODELS=qwen2.5:3b-instruct-q4_K_M
+# Optional services to run: onlyoffice, ai (comma-separated).
+COMPOSE_PROFILES=
