@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: Only this part: mac, ubuntu or debian (with Fedora and the newest Ubuntu)
+        description: 'Only this part: mac, ubuntu or debian (with Fedora and the newest Ubuntu)'
         type: string
         default: ''
       published:
@@ -129,22 +129,16 @@ jobs:
           node-version: 24
       - name: Docker, from Colima (Docker Desktop does not run on GitHub's machines)
         # Not with Homebrew: for Intel it builds them, and an emulator, from source.
-        env:
-          LIMA: 2.3.2
-          COLIMA: 0.10.3
-          DOCKER_CLI: 29.10.2
-          COMPOSE: 5.8.1
-          BUILDX: 0.39.1
         run: |
-          fetch() { curl -fsSL --retry 3 "$1" -o "$2"; }
           cd "$(mktemp -d)"
-          fetch "https://github.com/lima-vm/lima/releases/download/v$LIMA/lima-$LIMA-Darwin-x86_64.tar.gz" lima.tgz
-          fetch "https://github.com/abiosoft/colima/releases/download/v$COLIMA/colima-Darwin-x86_64" colima
-          fetch "https://download.docker.com/mac/static/stable/x86_64/docker-$DOCKER_CLI.tgz" docker.tgz
+          get() { curl -fsSL --retry 3 "$1" -o "$2" && echo "$3  $2" | shasum -a 256 -c -; }
+          get https://github.com/lima-vm/lima/releases/download/v2.3.2/lima-2.3.2-Darwin-x86_64.tar.gz lima.tgz ee8fdd7001c04ae27056b212cef451a5453fa9533858a2d74773dc8a179f9f6f
+          get https://github.com/abiosoft/colima/releases/download/v0.10.3/colima-Darwin-x86_64 colima 3082737fe8a98afda11cba7d9a20b6e56fe80c6153464beda04bec630758770b
+          get https://download.docker.com/mac/static/stable/x86_64/docker-29.10.2.tgz docker.tgz 9c6e016313cca6e838e902a8506e3da2aed0ebcbe0f1d40ca483e65e5523a14d
+          get https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-darwin-x86_64 docker-compose 59ddcb7f6a077b2b11b361fca4c62a1de20fd44054ec6c98188c9bb993db4fbb
+          get https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.darwin-amd64 docker-buildx 52f6c18ba57d1d103aaaecd9c38087af124909c83aa8aa66fd6f130fc6c0619d
           mkdir -p ~/.docker/cli-plugins
-          fetch "https://github.com/docker/compose/releases/download/v$COMPOSE/docker-compose-darwin-x86_64" ~/.docker/cli-plugins/docker-compose
-          fetch "https://github.com/docker/buildx/releases/download/v$BUILDX/buildx-v$BUILDX.darwin-amd64" ~/.docker/cli-plugins/docker-buildx
-          chmod +x ~/.docker/cli-plugins/*
+          install -m 755 docker-compose docker-buildx ~/.docker/cli-plugins/
           sudo tar -xzf lima.tgz -C /usr/local
           sudo install -m 755 colima /usr/local/bin/colima
           tar -xzf docker.tgz && sudo install -m 755 docker/docker /usr/local/bin/docker
