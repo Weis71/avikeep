@@ -45,7 +45,7 @@ const closeWindow = async (u) => { await u.b.press('Escape', 'Escape', 27); awai
 /** Leaves the page and comes back: what others changed is read anew. */
 const again = async (u, path) => { await u.go('/'); await u.gone('[data-testid=files]'); await u.go(path) }
 const upload = async (u, ...files) => {
-  await u.shows('#upload-btn') // where the person is takes files
+  await u.shows('#new-folder-btn') // the folder's page, and it takes files (Home has an upload button too)
   await u.files('[data-testid=upload-files]', files.map((f) => f.path))
 }
 

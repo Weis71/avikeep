@@ -20,8 +20,10 @@ FROM alpine:3.25
 # ca-certificates: for mail, object storage and AI, where they are turned on.
 # postgresql17-client: pg_dump, pg_restore and psql, which backups are made and
 # restored with. They must not be older than the database.
+# The user's number is fixed, because the files on the host belong to it, and
+# high, because the small ones belong to the host's own system users.
 RUN apk --no-cache add ca-certificates postgresql17-client && \
-    addgroup -S avikeep && adduser -S -G avikeep -H avikeep
+    addgroup -S -g 10001 avikeep && adduser -S -u 10001 -G avikeep -H avikeep
 
 # The program itself belongs to root: what runs it cannot change it. The
 # database scripts are inside it (migrations/embed.go).

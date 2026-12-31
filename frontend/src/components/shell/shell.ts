@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect } from 'react'
+import { createContext, useContext, useLayoutEffect } from 'react'
 import type { Target } from '../../services/transfers'
 
 /**
@@ -30,7 +30,8 @@ export function useFilesGoHere(where: Dropping) {
   const { offer } = useShell()
   const [space, folder, name] = where ? [where.space, where.folder, where.name] : [undefined, undefined, undefined]
   const none = where === null
-  useEffect(() => {
+  // Before the page is painted: who sees its upload button can use it.
+  useLayoutEffect(() => {
     offer(none ? null : space ? { space, folder: folder ?? null, name: name ?? '' } : undefined)
     return () => offer(undefined)
   }, [offer, none, space, folder, name])
