@@ -74,7 +74,8 @@ case "$step" in
     settings="$(there ${ROOT:+sudo} cat "$DIR/.env" | cksum)"
     if [ "${PUBLISHED:-false}" = true ]; then
       # The same version again: nothing to do but to start it.
-      get | tee /dev/stderr | grep -q "is already in $DIR" || fail 'it did not see that this version is there'
+      # Not grep -q: it stops reading at once, and the Mac's tee calls that an error.
+      get | tee /dev/stderr | grep "is already in $DIR" >/dev/null || fail 'it did not see that this version is there'
       # As if the last update had broken off: now it is an update, whatever the version says.
       there ${ROOT:+sudo} touch "$DIR/.update-unfinished"
     fi

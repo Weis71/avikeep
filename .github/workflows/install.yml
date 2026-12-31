@@ -146,6 +146,7 @@ jobs:
           colima start --vm-type vz --cpu 2 --memory 6
           docker version && docker compose version
       - name: The command
+        id: installed
         run: ./e2e/one-command.sh install
       - name: Somebody uses it, in Chrome
         run: ./e2e/one-command.sh use
@@ -154,8 +155,11 @@ jobs:
       - name: The command again, as an update
         run: ./e2e/one-command.sh update
       - name: Uninstalling, and a new installation
+        id: again
+        if: ${{ !cancelled() && steps.installed.outcome == 'success' }} # one try takes two hours: learn all of it
         run: ./e2e/one-command.sh uninstall && ./e2e/one-command.sh install
       - name: Somebody uses it, in Safari
+        if: ${{ !cancelled() && steps.again.outcome == 'success' }}
         run: sudo safaridriver --enable && ./e2e/one-command.sh use --safari
         env:
           E2E_OUT: ${{ runner.temp }}/pictures/safari
