@@ -62,7 +62,7 @@ in it, the others on a machine of their own.
 | Debian 12, 13 | Docker, which the command installs | Yes |
 | Fedora 45 | Docker, which the command installs | Yes |
 | Windows 11 | Docker Desktop, for this computer only | Yes, by hand, on Windows 11 Pro with Docker Desktop already there |
-| macOS, Intel and Apple Silicon | Docker Desktop, or Colima | **Not confirmed yet.** The command starts on both, but no complete test has passed: on the Intel Mac we have for tests, the compiler crashed while building. Tell us how it goes |
+| macOS, Intel and Apple Silicon | Docker Desktop, or Colima | **Not confirmed yet.** The command starts on both, but no complete test has passed. Our test Mac is a slow virtual machine: the build crashed there once, and ran out of time once. Tell us how it goes |
 | Other Linux systems that [Docker supports](https://docs.docker.com/engine/install/) | Docker | No, but nothing speaks against it |
 | Windows 10 | Docker Desktop | No. Microsoft has ended its support for it |
 | Windows Server, 32-bit systems | | Not supported |
