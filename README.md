@@ -30,7 +30,7 @@ One command. It looks for Docker and offers to install it, downloads AVIkeep and
 secrets, builds and starts the server, and shows the address where you create your account. It asks before it
 installs anything outside its own folder. The first time takes 5 to 15 minutes.
 
-**Linux and macOS**, in a terminal:
+**Linux**, in a terminal. The same command is made for macOS too, but [not confirmed there yet](#where-it-runs):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Weis71/avikeep/main/get.sh | bash
@@ -62,8 +62,7 @@ in it, the others on a machine of their own.
 | Debian 12, 13 | Docker, which the command installs | Yes |
 | Fedora 45 | Docker, which the command installs | Yes |
 | Windows 11 | Docker Desktop, for this computer only | Yes, by hand, on Windows 11 Pro with Docker Desktop already there |
-| macOS with an Intel processor | Docker Desktop, or Colima | Yes, macOS 15 with Colima. Not with Docker Desktop |
-| macOS with Apple Silicon | Docker Desktop, or Colima | **Only in parts:** the command starts there, and the server runs on ARM64 under Linux. The two together are not tested yet. Tell us how it goes |
+| macOS, Intel and Apple Silicon | Docker Desktop, or Colima | **Not confirmed yet.** The command starts on both, but no complete test has passed: on the Intel Mac we have for tests, the compiler crashed while building. Tell us how it goes |
 | Other Linux systems that [Docker supports](https://docs.docker.com/engine/install/) | Docker | No, but nothing speaks against it |
 | Windows 10 | Docker Desktop | No. Microsoft has ended its support for it |
 | Windows Server, 32-bit systems | | Not supported |
@@ -72,8 +71,8 @@ All of them need a 64-bit processor, 3 GB of free disk space for the program, an
 use while it builds; running, it needs well under 1 GB. Docker Desktop, for Windows and macOS, is free for personal
 use, education and small companies ([its terms](https://www.docker.com/legal/docker-subscription-service-agreement)).
 
-**In the browser**: the complete tests run in Chrome and Edge. In Firefox and Safari only the basics were tested: setting
-up, signing in, storing and opening a file.
+**In the browser**: the complete tests run in Chrome and Edge. In Firefox only the basics were tested: setting up,
+signing in, storing and opening a file. Safari is not tested yet.
 
 ## Two kinds of storage
 

@@ -142,7 +142,7 @@ jobs:
           sudo tar -xzf lima.tgz -C /usr/local
           sudo install -m 755 colima /usr/local/bin/colima
           tar -xzf docker.tgz && sudo install -m 755 docker/docker /usr/local/bin/docker
-          colima start --vm-type vz --cpu 4 --memory 6
+          colima start --vm-type vz --cpu 2 --memory 6
           docker version && docker compose version
       - name: The command
         run: ./e2e/one-command.sh install

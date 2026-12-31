@@ -21,8 +21,8 @@ The first version meant for others.
 - Four roles, groups, rules for the whole company, opening somebody's files only with a reason and a notice to
   them, a signed audit log with an independent checker, alerts, maintenance, announcements.
 - Backups that run by themselves, are encrypted, checked, and can be restored with one command.
-- One command installs it on Linux, macOS and Windows 11, and updates it after a backup. HTTPS from Let's Encrypt, from
-  its own authority, or behind a proxy; or for one computer only.
+- One command installs it on Linux and Windows 11, and updates it after a backup; for macOS it is there, but not
+  confirmed yet. HTTPS from Let's Encrypt, from its own authority, or behind a proxy; or for one computer only.
 
 ### Security
 
