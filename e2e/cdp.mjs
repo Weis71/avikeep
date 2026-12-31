@@ -6,7 +6,7 @@
 // writes it to DevToolsActivePort in the profile, so runs never collide with
 // each other or attach to a browser left over from an earlier run.
 import { spawn, execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, delimiter, join } from 'node:path'
 
@@ -33,7 +33,8 @@ export function findBrowser() {
       '/Applications/Chromium.app/Contents/MacOS/Chromium',
     ],
   }[process.platform] ?? (process.env.PATH ?? '').split(delimiter).flatMap((d) =>
-    ['microsoft-edge', 'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].map((n) => join(d, n)))
+    // Chrome before Edge: Ubuntu lets Chrome set up its sandbox, but often not Edge.
+    ['google-chrome', 'google-chrome-stable', 'microsoft-edge', 'chromium', 'chromium-browser'].map((n) => join(d, n)))
   const found = candidates.find((p) => p && existsSync(p))
   if (!found) throw new Error('no Edge or Chrome found; set E2E_BROWSER to the browser executable')
   return found
@@ -63,18 +64,22 @@ function killProfile(exe, profile) {
 export async function launch({ width = 1440, height = 920, args = [] } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'avikeep-e2e-profile-'))
   const exe = findBrowser()
+  const said = join(profile, 'browser.log')
+  const log = openSync(said, 'w')
   const browser = spawn(exe, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `--window-size=${width},${height}`,
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-features=msEdgeSidebarV2', ...args, 'about:blank',
-  ], { stdio: 'ignore' })
+  ], { stdio: ['ignore', 'ignore', log] })
+  closeSync(log)
   let port
   for (let i = 0; i < 200 && !port; i++) {
     try { port = Number(readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]) } catch { /* starting */ }
     if (!port) await sleep(100)
   }
   if (!port) {
+    const why = `${browser.exitCode === null ? 'still running' : `ended with code ${browser.exitCode}`}; it said: ${readFileSync(said, 'utf8').trim().slice(-1500) || 'nothing'}`
     killProfile(exe, profile)
-    throw new Error('the browser did not start (no DevToolsActivePort)')
+    throw new Error(`the browser did not start within 20 seconds (${exe}, ${why})`)
   }
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
   const first = await drive(targets.find((t) => t.type === 'page'), { width, height })

@@ -19,7 +19,7 @@
 //   node e2e/selfhost-setup.mjs
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash, randomBytes, X509Certificate } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import http from 'node:http'
 import https from 'node:https'
 import { tmpdir } from 'node:os'
@@ -51,7 +51,7 @@ const CA_COPY = join(ROOT, 'selfhost/avikeep-root-ca.crt')
 const js = JSON.stringify
 const plain = (s) => String(s ?? '').replace(/\x1b\[[0-9;]*m/g, '')
 
-if (!existsSync(BASH)) throw new Error(`no bash at ${BASH}; set E2E_BASH (Git Bash on Windows)`)
+if (BASH !== 'bash' && !existsSync(BASH)) throw new Error(`no bash at ${BASH}; set E2E_BASH (Git Bash on Windows)`)
 if (existsSync(CA_COPY)) throw new Error(`${CA_COPY} exists (a real installation's?): move it away first, this test writes that file`)
 mkdirSync(SHOTS, { recursive: true })
 mkdirSync(RUN_DIR, { recursive: true })
@@ -95,7 +95,13 @@ const sql = (q) => dc(['exec', '-T', 'postgres', 'sh', '-c', 'psql -U "$POSTGRES
 const people = () => sql('select count(*) from users')
 const running = (service) => execFileSync('docker', ['inspect', '-f', '{{.Id}} {{.State.StartedAt}}', dc(['ps', '-q', service]).stdout.trim()], { encoding: 'utf8' }).trim()
 const addresses = (service) => execFileSync('docker', ['inspect', '-f', '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}', dc(['ps', '-q', service]).stdout.trim()], { encoding: 'utf8' }).trim().split(/\s+/)
-const filesIn = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => readFileSync(join(f.parentPath, f.name)))
+/** What lies in a folder of this computer, as root sees it: on Linux the server's files are for its own user only. */
+function filesIn(folder) {
+  const image = execFileSync('docker', ['inspect', '-f', '{{.Image}}', dc(['ps', '-q', 'backend']).stdout.trim()], { encoding: 'utf8' }).trim()
+  const look = (command) => execFileSync('docker', ['run', '--rm', '--network', 'none', '--user', 'root', '--entrypoint', 'sh', '-v', `${folder}:/look:ro`, image, '-c', command], { maxBuffer: 256 << 20 })
+  // An archive, not compressed: it has the names as well as the contents.
+  return { count: Number(look('find /look -type f | wc -l').toString()), all: look('tar -c -f - -C /look .') }
+}
 
 // ── Asking it ───────────────────────────────────────────────────────────────
 
@@ -271,10 +277,10 @@ try {
   const item = sql(`select id from items where name = ${lit(`Contract-${TAG}.txt`)}`)
   same('a file comes back as it went in', (await u.get(`/items/${item}/content`)).text, words)
   const stored = filesIn(FILES_DIR)
-  same('and lies encrypted in the folder chosen at install', [stored.length > 0, stored.some((data) => data.includes(TAG) || data.includes('Nobody reads'))], [true, false])
+  same('and lies encrypted in the folder chosen at install', [stored.count > 0, stored.all.includes(TAG) || stored.all.includes('Nobody reads')], [true, false])
   const backup = dc(['exec', '-T', 'backend', './avikeep', 'backup'], { mayFail: true })
   const copies = filesIn(BACKUP_DIR)
-  same('a backup is made in the other folder, encrypted too', [backup.status, copies.length > 1, copies.some((data) => data.includes(TAG) || data.includes(DOMAIN))], [0, true, false])
+  same('a backup is made in the other folder, encrypted too', [backup.status, copies.count > 1, copies.all.includes(TAG) || copies.all.includes(DOMAIN)], [0, true, false])
   if (backup.status !== 0) console.log(backup.all.slice(-600))
 
   // ═══ What it needs, and whom it asks ════════════════════════════════════════
@@ -313,7 +319,7 @@ try {
   if (process.env.E2E_KEEP === '1') console.log(`kept as the project ${PROJECT}; another run removes it`)
   else {
     // The folders belong to the server's user; on Linux only root may empty them.
-    try { dc(['run', '--rm', '--no-deps', '-T', '--user', 'root', '--entrypoint', 'sh', 'backend', '-c', 'rm -rf /data/storage/* /data/backups/*'], { mayFail: true }) } catch { /* nothing was installed */ }
+    try { dc(['run', '--rm', '--no-deps', '-T', '--user', 'root', '--entrypoint', 'sh', 'backend', '-c', 'find /data/storage /data/backups -mindepth 1 -delete; chmod 777 /data/storage /data/backups'], { mayFail: true }) } catch { /* nothing was installed */ }
     const left = removeProject()
     for (const what of [RUN_DIR, CA_COPY, FILES_DIR, BACKUP_DIR]) rmSync(what, { recursive: true, force: true })
     same('nothing of it is left', [left, [RUN_DIR, CA_COPY, FILES_DIR, BACKUP_DIR].filter((p) => existsSync(p))], [0, []])
